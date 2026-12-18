@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mein Balance-Plan</title>
+<style>
+:root{--ink:#24302d;--muted:#697772;--cream:#f6f5ef;--paper:#fffefa;--line:#e4e6dc;--green:#466b59;--sage:#e8eee7;--gold:#d8b979;--red:#a85c51;--shadow:0 10px 30px rgba(37,52,43,.07)}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:#263b32;color:#fff;padding:22px max(20px,calc((100vw - 1120px)/2));display:flex;justify-content:space-between;align-items:center;gap:15px}
+.brand{font-size:19px;font-weight:750;letter-spacing:.02em}.sub{color:#d7e0d9;font-size:12px}
+main{max-width:1120px;margin:26px auto;padding:0 18px 50px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+nav button,.btn{border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:10px 14px;border-radius:12px;cursor:pointer;font-weight:650}
+nav button.active,.btn.primary{background:var(--green);border-color:var(--green);color:white}
+.panel{display:none}.panel.active{display:block}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow)}
+.span12{grid-column:span 12}.span8{grid-column:span 8}.span6{grid-column:span 6}.span4{grid-column:span 4}
+h1{font-size:28px;line-height:1.2;margin:0 0 7px}h2{font-size:18px;margin:0 0 12px}h3{font-size:15px;margin:0 0 7px}
+p{margin:5px 0;color:var(--muted)}.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--green);font-weight:750}
+.stat{font-size:28px;font-weight:750;letter-spacing:-.04em}.muted{color:var(--muted);font-size:13px}
+label{display:block;font-size:13px;font-weight:650;margin:10px 0 5px}
+input,select,textarea{width:100%;border:1px solid #d8ded6;background:white;border-radius:10px;padding:10px 11px;font:inherit;color:var(--ink)}
+textarea{min-height:75px;resize:vertical}.row{display:flex;gap:10px;align-items:center}.row>*{flex:1}
+.pill{display:inline-block;background:var(--sage);color:#365744;padding:4px 9px;border-radius:999px;font-size:12px;font-weight:700}
+.item{border-top:1px solid var(--line);padding:12px 0}.item:first-of-type{border-top:0}
+.check{display:flex;align-items:flex-start;gap:9px;margin:8px 0}.check input{width:auto;margin-top:5px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.notice{background:#f7f0df;border:1px solid #eadbb9;padding:12px;border-radius:12px;color:#625337;font-size:13px}
+.success{background:#edf4ed;border:1px solid #d5e5d6;padding:11px;border-radius:12px;color:#355843}
+.small{font-size:12px}.ocr-box{background:#f7f8f3;border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:14px}.ocr-status{font-size:13px;color:var(--muted);margin:8px 0}.ocr-progress{height:7px;background:#e8ece6;border-radius:20px;overflow:hidden}.ocr-progress i{display:block;height:100%;width:0;background:var(--green)}.shift-preview{max-width:100%;max-height:300px;object-fit:contain;border-radius:10px;margin-top:10px;border:1px solid var(--line)}.bar{height:8px;background:#e8ece6;border-radius:99px;overflow:hidden}.bar>i{display:block;height:100%;background:var(--green);width:0}
+.day{display:grid;grid-template-columns:95px 1fr;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+footer{color:var(--muted);font-size:12px;margin-top:20px}
+
+.chart-card{grid-column:span 6;background:#141d18;border:1px solid var(--line);border-radius:14px;padding:14px;min-width:0}
+.chart-head{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.chart-value{font-size:21px;font-weight:750}.chart-svg{width:100%;height:auto;display:block;overflow:visible}.chart-empty{padding:24px 8px;text-align:center;color:var(--muted);font-size:13px;border:1px dashed var(--line);border-radius:10px}
+.chart-caption{font-size:11px;color:var(--muted);display:flex;justify-content:space-between;margin-top:3px}
+@media(max-width:760px){.chart-card{grid-column:span 12}.row{flex-wrap:wrap}}
+
+@media(max-width:760px){.span8,.span6,.span4{grid-column:span 12}header{align-items:flex-start;flex-direction:column}.day{grid-template-columns:75px 1fr}}
+
+/* BALANCE V5 additions */
+:root{--ink:#e9ece8;--muted:#aab4ae;--cream:#111714;--paper:#1b2420;--line:#34423a;--green:#829b88;--sage:#293a30;--shadow:0 12px 32px rgba(0,0,0,.18)}
+body{background:var(--cream);color:var(--ink)}
+header{background:#090e0c;border-bottom:1px solid #34423a}
+nav button,.btn{background:#1b2420;color:var(--ink);border-color:#3a4940}
+nav button.active,.btn.primary{background:#718b78;border-color:#718b78;color:#08100b}
+.card{background:var(--paper);border-color:var(--line)}
+input,select,textarea{background:#111a15;color:var(--ink);border-color:#46564b}
+p,.muted{color:var(--muted)}
+.notice{background:#302b1d;border-color:#665a36;color:#e8d9ae}
+.success{background:#1e3327;border-color:#3d5d48;color:#d9eadc}
+.pill{background:#304237;color:#dce9df}
+#workout a,#workout a:visited{color:#c6d8cb;text-decoration:underline;text-underline-offset:3px}
+.video-wrap{position:relative;width:100%;aspect-ratio:16/9;margin:12px 0;border-radius:12px;overflow:hidden;background:#090e0c}.video-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.day-switch{margin:10px 0 12px}.day-switch .btn{min-width:88px}
+
+</style>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#263b32"><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}));}</script>
+</head>
+<body>
+<header><div><div class="brand">Mein Balance-Plan</div><div class="sub">Ernährung · Bewegung · Alltag · Regeneration</div></div><div class="sub">Private Version · Daten bleiben in diesem Browser</div></header>
+<main>
+<section class="card" id="cloudAccountCard" style="margin-bottom:16px;border:1px solid #53675b">
+ <div class="eyebrow">Konto & Datensicherung</div><h2>Google-Konto und Cloud-Synchronisierung</h2>
+ <p id="cloudStatus" class="small">Noch nicht angemeldet. Deine bisherigen Daten bleiben zunächst lokal auf diesem Gerät.</p>
+ <div class="actions"><button class="btn primary" id="googleSignInBtn" type="button" onclick="balanceGoogleSignIn()">Mit Google anmelden</button><button class="btn" id="cloudUploadBtn" type="button" onclick="balanceUploadCloud()" disabled>Lokale Daten in die Cloud speichern</button><button class="btn" id="cloudDownloadBtn" type="button" onclick="balanceDownloadCloud()" disabled>Cloud-Daten auf dieses Gerät laden</button><button class="btn" id="googleSignOutBtn" type="button" onclick="balanceGoogleSignOut()" disabled>Abmelden</button></div>
+ <p class="small">Beim ersten Anmelden werden lokale und Cloud-Daten nicht automatisch überschrieben. Du entscheidest ausdrücklich, welche Daten geladen oder hochgeladen werden.</p>
+</section>
+<nav id="tabs">
+<button class="active" data-tab="today">Heute</button><button data-tab="week">Wochenplan</button><button data-tab="checkin">Check-in</button><button data-tab="profile">Mein Profil</button><button data-tab="shopping">Einkauf</button><button data-tab="progress">Fortschritt</button><button data-tab="adaptive">Tagesplan & Feedback</button><button data-tab="discovery">Self Discovery</button>
+</nav>
+<section id="today" class="panel active">
+<div class="grid">
+<div class="span8"><div class="card"><div class="eyebrow" id="todayDate"></div><h1>Dein realistischer Tag.</h1><div class="actions day-switch"><button class="btn primary" id="showTodayBtn" onclick="renderToday(0)">Heute</button><button class="btn" id="showTomorrowBtn" onclick="renderToday(1)">Morgen</button></div><p id="todayIntro">Dein Plan richtet sich nach deinem Alltag und deiner heutigen Energie.</p><div class="actions"><button class="btn primary" onclick="showTab('checkin')">Tages-Check-in</button><button class="btn" onclick="showTab('week')">Wochenplan ansehen</button></div></div></div>
+<div class="span4"><div class="card"><div class="eyebrow">Aktuelles Gewicht</div><div class="stat"><span id="dashWeight">—</span> <span style="font-size:14px">kg</span></div><p id="dashGoal">Zielgewicht ergänzen</p><div class="bar"><i id="progressBar"></i></div></div></div>
+<div class="span6"><div class="card"><h2>Dein Tagesablauf</h2><div id="schedule"></div></div></div>
+<div class="span6"><div class="card"><h2>Deine Mahlzeiten</h2><div id="meals"></div></div></div>
+<div class="span12"><div class="card"><h2 id="workoutHeading">Bewegung heute</h2><div id="workout"></div><p class="small">Ausgewählte YouTube-Videos werden direkt eingebettet. Zum Abspielen ist eine Internetverbindung erforderlich.</p></div></div>
+</div></section>
+<section id="week" class="panel"><div class="card"><div class="eyebrow">Deine Woche</div><h1>Wochenplan</h1><p>Trage zuerst deine Schichten im Profil ein. Der Plan ist ein editierbarer Startpunkt, kein starrer Auftrag.</p><div id="weekPlan"></div>
+<div class="ocr-box">
+<h2>Arbeitsplan als Foto oder Screenshot übernehmen</h2>
+<p>Wähle ein Bild deines Dienstplans. Die Texterkennung läuft auf diesem Gerät; das Bild wird nicht an einen OCR-Server hochgeladen. Die Erkennung kann Fehler machen – bitte kontrolliere alle Zeiten vor dem Speichern.</p>
+<input id="shiftImage" type="file" accept="image/*" hidden><div class="actions"><button class="btn primary" id="uploadShiftBtn" type="button" onclick="document.getElementById('shiftImage').click()">Arbeitsplan hochladen</button></div><p class="small">Tippe hier, um ein Foto oder einen Screenshot aus deinen Dateien bzw. Fotos auszuwählen.</p>
+<img id="shiftImagePreview" class="shift-preview" alt="Vorschau des ausgewählten Dienstplans" hidden>
+<div class="actions"><button class="btn primary" id="recognizeShiftBtn" type="button" onclick="recognizeShiftImage()">Bild auslesen</button><button class="btn" type="button" onclick="clearShiftImage()">Bild entfernen</button></div>
+<div class="ocr-progress" id="ocrProgressWrap" hidden><i id="ocrProgressBar"></i></div><div class="ocr-status" id="ocrStatus" aria-live="polite">Noch kein Bild ausgelesen.</div>
+<label for="ocrText">Erkannter Text (bei Bedarf korrigieren)</label><textarea id="ocrText" placeholder="Hier erscheint der erkannte Text …"></textarea>
+<div class="actions"><button class="btn" type="button" onclick="applyRecognizedShifts()">Erkannte Zeiten in den Wochenplan übernehmen</button><button class="btn" type="button" onclick="showTab('profile')">Zeiten prüfen und speichern</button></div>
+<p class="small">Hinweis: Wenn dein Dienstplan als Tabelle mit mehreren Personen dargestellt ist, kann die automatische Zuordnung falsch sein. Prüfe deshalb jeden Wochentag im Profil. Du kannst die Zeiten dort jederzeit manuell ändern.</p>
+</div></div></section>
+<section id="checkin" class="panel"><div class="card"><div class="eyebrow">Tägliche Rückmeldung</div><h1>Wie geht es dir heute?</h1><p>Deine Rückmeldung hilft, Vorschläge künftig realistischer zu machen.</p>
+<div class="grid">
+<div class="span4"><label>Energie (1–10)</label><input id="energy" type="number" min="1" max="10" value="6"></div>
+<div class="span4"><label>Schlaf (Stunden)</label><input id="sleep" type="number" min="0" max="24" step=".5" value="7"></div>
+<div class="span4"><label>Hunger (1–10)</label><input id="hunger" type="number" min="1" max="10" value="5"></div>
+<div class="span6"><label>Arbeitsbelastung heute</label><select id="workload"><option value="low">Leicht / frei</option><option value="medium" selected>Mittel</option><option value="high">Anstrengend / viel stehen oder gehen</option></select></div>
+<div class="span6"><label>Gesundheitszustand</label><select id="health"><option value="well">Gut</option><option value="tired">Müde / erschöpft</option><option value="symptoms">Beschwerden</option><option value="ill">Krank</option></select></div>
+<div class="span6"><label>Zyklus / Symptome (optional)</label><input id="cycle" placeholder="z. B. Tag 24, Krämpfe, keine Beschwerden"></div>
+<div class="span6"><label>Notizen (optional)</label><input id="notes" placeholder="z. B. Beine schwer, wenig Zeit"></div>
+<div class="span12"><button class="btn primary" onclick="saveCheckin()">Check-in speichern und Tagesplan anpassen</button><div id="checkResult" style="margin-top:12px"></div></div>
+</div></div></section>
+<section id="profile" class="panel"><div class="card"><div class="eyebrow">Deine Ausgangsdaten</div><h1>Mein Profil</h1><p>Ändere die Werte jederzeit. Die Ernährungsform ist standardmäßig „Allesesser:in“. Allergien und Unverträglichkeiten bitte getrennt und möglichst konkret eintragen. Bei Allergien ersetzt BALANCE keine Zutaten- oder Kreuzkontaminationsprüfung.</p>
+<div class="grid">
+<div class="span4"><label>Alter</label><input id="age" type="number" min="18" max="100" value="31"></div>
+<div class="span4"><label>Größe (cm)</label><input id="height" type="number" value="168"></div>
+<div class="span4"><label>Aktuelles Gewicht (kg)</label><input id="weight" type="number" step=".1" value="80"></div>
+<div class="span4"><label>Zielgewicht (kg)</label><input id="goal" type="number" step=".1" value="60"></div>
+<div class="span4"><label>Wochenbudget (€)</label><input id="budget" type="number" value="45"></div>
+<div class="span4"><label>Bevorzugter Laden / Ort</label><input id="store" value="Kaufland Freilassing"></div>
+<div class="span6"><label>Ernährungsform</label><select id="dietType"><option value="omnivore" selected>Allesesser:in (Fleisch, Fisch, Eier, Milchprodukte)</option><option value="flexitarian">Flexitarisch (meist pflanzlich, gelegentlich Fleisch/Fisch)</option><option value="pescetarian">Pescetarisch (Fisch, kein Fleisch)</option><option value="vegetarian">Vegetarisch</option><option value="vegan">Vegan</option></select></div>
+<div class="span6"><label>Allergien (bitte konkret angeben)</label><textarea id="allergies" placeholder="z. B. Erdnüsse, Haselnüsse, Ei – bei keiner bekannten Allergie leer lassen"></textarea></div>
+<div class="span6"><label>Unverträglichkeiten / medizinisch notwendige Ausschlüsse</label><textarea id="intolerances" placeholder="z. B. Laktose, Gluten, Fruktose – nur falls zutreffend"></textarea></div>
+<div class="span6"><label>Essensvorlieben / Ausschlüsse</label><textarea id="foodPrefs">Kein Salat, keine Zwiebeln. Frühstück: Haferflocken oder Eier mit Brot. Bevorzugt proteinreich.</textarea></div>
+<div class="span6"><label>Trainingsvorlieben</label><textarea id="sportPrefs">Walking, Krafttraining, Cardio. Moderate Belastung und Erholung berücksichtigen.</textarea></div>
+<div class="span6"><label>Medikation / Supplemente (optional, privat)</label><textarea id="meds" placeholder="Name, verordnete Einnahmezeit; keine Dosisänderungen"></textarea></div>
+<div class="span6"><label>Bekannte Mängel / Laborwerte (optional)</label><textarea id="labs" placeholder="Wert, Datum, Referenzbereich, falls bekannt"></textarea></div>
+<div class="span6"><label>Besondere gesundheitliche Hinweise (optional)</label><textarea id="healthNotes" placeholder="Diagnosen oder Einschränkungen nur, wenn du sie hier speichern möchtest"></textarea></div>
+<div class="span12"><h2>Arbeitsplan</h2><p>Zeiten im Format 08:00–16:00. Freie Tage leer lassen.</p><div class="grid" id="shifts"></div></div>
+<div class="span12"><button class="btn primary" onclick="saveProfile()">Profil und Arbeitsplan speichern</button><span id="profileSaved" class="muted"></span></div>
+</div></div></section>
+<section id="shopping" class="panel"><div class="card"><div class="eyebrow">Wöchentlich einkaufen</div><h1>Einkaufsliste</h1><p>Diese Liste wird aus den aktuell geplanten Wochenmahlzeiten erstellt. Mengen sind Planungswerte für eine Person und können angepasst werden.</p><div id="shoppingList"></div><div class="actions"><button class="btn" onclick="window.print()">Drucken</button><button class="btn" onclick="resetChecks()">Häkchen zurücksetzen</button></div></div></section>
+<section id="progress" class="panel"><div class="card"><div class="eyebrow">Deine Entwicklung</div><h1>Fortschritt dokumentieren</h1><div class="grid"><div class="span4"><label>Gewicht heute (kg)</label><input id="logWeight" type="number" step=".1"></div><div class="span4"><label>Datum</label><input id="logDate" type="date"></div><div class="span4" style="display:flex;align-items:end"><button class="btn primary" onclick="addWeight()">Eintrag speichern</button></div><div class="span12"><div id="weightHistory"></div></div></div>
+<div class="item"><div class="row" style="justify-content:space-between;align-items:center"><div><h2>Parameter im Zeitverlauf</h2><p>Vergleiche deine Entwicklung über mehrere Wochen. Es werden nur tatsächlich gespeicherte Messwerte angezeigt.</p></div><div style="min-width:145px"><label for="progressRange">Zeitraum</label><select id="progressRange" onchange="renderProgressCharts()"><option value="7">7 Tage</option><option value="30" selected>30 Tage</option><option value="90">90 Tage</option><option value="all">Gesamter Verlauf</option></select></div></div><div id="progressCharts" class="grid"></div></div>
+<div class="item"><h2>Dein Datenarchiv</h2><p>Deine Tagesdaten werden lokal im Browser gespeichert und zusätzlich in einer separaten IndexedDB-Sicherung gespiegelt. Exportiere regelmäßig eine Datei als externe Sicherung.</p><p id="storageStatus" class="notice" aria-live="polite">Speicherstatus wird geprüft …</p><div class="actions"><button class="btn" onclick="exportBalanceData()">Daten exportieren</button><label class="btn" for="importBalanceFile">Sicherung importieren</label><input id="importBalanceFile" type="file" accept="application/json,.json" hidden onchange="importBalanceData(event)"></div></div><div class="item"><h2>Verlauf der letzten Tage</h2><div id="progressTimeline"></div></div></div></section>
+
+<section id="adaptive" class="panel">
+ <div class="card">
+  <div class="eyebrow">Adaptive Tagesplanung</div><h1>Große Ziele. Machbare Schritte.</h1>
+  <p>Wähle, was heute realistisch ist. Das Minimum schützt Kontinuität; es ist keine neue tägliche Pflicht.</p>
+  <div class="grid">
+   <div class="span4"><div class="card"><span class="pill">MINIMUM</span><h2>Das Kleinste, das zählt</h2><p id="minimumText">10 Minuten lockere Bewegung oder bewusste Erholung.</p></div></div>
+   <div class="span4"><div class="card"><span class="pill">STANDARD</span><h2>Ein guter normaler Tag</h2><p id="standardText">20–30 Minuten Bewegung und Mahlzeiten nach deinem Plan.</p></div></div>
+   <div class="span4"><div class="card"><span class="pill">EXTRA</span><h2>Wenn Energie und Zeit da sind</h2><p id="extraText">Zusätzliche Bewegung oder Essensvorbereitung – freiwillig.</p></div></div>
+   <div class="span12"><h2>Welches Niveau passt heute?</h2>
+    <div class="row"><select id="dayLevel"><option value="minimum">Minimum</option><option value="standard" selected>Standard</option><option value="extra">Extra</option><option value="recovery">Erholung</option></select><button class="btn primary" onclick="saveDayPlan()">Tagesniveau speichern</button></div>
+    <p id="levelAdvice" class="notice" style="margin-top:10px"></p>
+   </div>
+   <div class="span12"><h2>Was hast du tatsächlich geschafft?</h2>
+    <div id="dayTasks"></div>
+    <label for="dayNote">Was hat geholfen oder gestört?</label><textarea id="dayNote" placeholder="z. B. lange Schicht, müde Beine, wenig Zeit"></textarea>
+    <div class="row"><select id="missReason"><option value="">Grund bei Unterbrechung (optional)</option><option>Zeit / Arbeit</option><option>Energie / Erschöpfung</option><option>Schlaf</option><option>Hunger / Essensplanung</option><option>Gesundheit</option><option>Motivation / Langeweile</option><option>Anderes</option></select><button class="btn" onclick="saveDayFeedback()">Feedback speichern</button></div>
+    <div id="recoveryOutput" style="margin-top:12px"></div>
+   </div>
+   <div class="span12"><h2>Wochenreview</h2><div id="weeklyReview"></div><button class="btn" onclick="renderWeeklyReview()">Review aktualisieren</button></div>
+  </div>
+ </div>
+</section>
+<section id="discovery" class="panel">
+ <div class="card"><div class="eyebrow">Self Discovery</div><h1>Verstehe deine persönlichen Muster.</h1>
+  <p>Die Hinweise sind Beobachtungen aus deinen gespeicherten Check-ins, keine Diagnosen und keine bewiesenen Ursachen.</p>
+  <div id="insightBoard"></div>
+  <div class="actions"><button class="btn primary" onclick="generateInsights()">Muster aus meinen Daten auswerten</button></div>
+  <div class="item"><h2>Persönliches Experiment</h2>
+   <p>Formuliere eine überprüfbare Vermutung und teste eine kleine Veränderung.</p>
+   <label>Meine Hypothese</label><textarea id="experimentHypothesis" placeholder="Wenn ich ..., dann ..."></textarea>
+   <label>Was verändere ich konkret?</label><input id="experimentAction" placeholder="z. B. Snack und Wasser vor der Schicht vorbereiten">
+   <div class="row"><div><label>Startdatum</label><input id="experimentStart" type="date"></div><div><label>Dauer (Tage)</label><input id="experimentDays" type="number" min="1" max="60" value="14"></div></div>
+   <label>Woran erkenne ich ein Ergebnis?</label><input id="experimentMeasure" placeholder="z. B. Hunger nach der Schicht, Planumsetzung">
+   <button class="btn primary" onclick="startExperiment()">Experiment starten</button>
+   <div id="experimentBoard"></div>
+  </div>
+ </div>
+</section>
+
+<footer>BALANCE V10 speichert Eingaben lokal in diesem Browser und spiegelt sie zusätzlich in einer lokalen IndexedDB-Sicherung. Es gibt noch keine geräteübergreifende Cloud-Synchronisierung. Keine automatische medizinische Bewertung, keine Medikamentenempfehlungen und keine verifizierten Live-Ladenpreise. Bei Krankheit oder medizinischen Einschränkungen haben medizinische Empfehlungen Vorrang.</footer>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script>
+const days=['Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag','Sonntag'];
+// Tagesmenüs rotieren nach lokalem Kalenderdatum; Frühstück bleibt bei Haferflocken oder Ei mit Brot.
+const mealRotation=[
+ [['Frühstück','Haferflocken mit Joghurt/Skyr, Beeren und Nüssen','ca. 10 Min.'],['Mittagessen','Reis mit Knoblauch-Champignons und Kichererbsen','ca. 20 Min.'],['Abendessen','Eier mit Vollkornbrot und gebackenem Kürbis','ca. 20 Min.'],['Snack','Joghurt oder Obst nach Hunger','optional']],
+ [['Frühstück','Rührei mit Vollkornbrot und Rucola','ca. 10 Min.'],['Mittagessen','Hähnchen- oder Tofu-Reis-Pfanne mit Paprika','ca. 20 Min.'],['Abendessen','Ofenkürbis mit Kräuterjoghurt und Kichererbsen','ca. 25 Min.'],['Snack','Beeren mit Naturjoghurt','optional']],
+ [['Frühstück','Overnight Oats mit Joghurt und Apfel','am Vorabend 5 Min.'],['Mittagessen','Reis-Bowl mit Ei, Gurke und gerösteten Champignons','ca. 20 Min.'],['Abendessen','Knoblauch-Pilz-Omelett mit Brot','ca. 15 Min.'],['Snack','Eine Handvoll Nüsse oder Obst','optional']],
+ [['Frühstück','Zwei Eier mit Vollkornbrot und Tomaten','ca. 10 Min.'],['Mittagessen','Kichererbsen-Tomaten-Pfanne mit Reis','ca. 20 Min.'],['Abendessen','Hähnchen oder Tofu mit Ofengemüse','ca. 25 Min.'],['Snack','Skyr/Joghurt mit Beeren','optional']],
+ [['Frühstück','Haferflocken mit Skyr, Banane und Zimt','ca. 5 Min.'],['Mittagessen','Champignon-Reis-Pfanne mit Ei','ca. 20 Min.'],['Abendessen','Kürbis aus dem Airfryer mit Kräuterquark','ca. 20 Min.'],['Snack','Obst oder Naturjoghurt','optional']],
+ [['Frühstück','Omelett mit Vollkornbrot','ca. 10 Min.'],['Mittagessen','Meal-Prep-Reis mit Kichererbsen und Gemüse','ca. 15 Min.'],['Abendessen','Tomaten-Champignon-Pfanne mit Ei und Brot','ca. 20 Min.'],['Snack','Joghurt mit Nüssen','optional']],
+ [['Frühstück','Haferflocken mit Joghurt und TK-Beeren','ca. 5 Min.'],['Mittagessen','Knoblauch-Tofu oder Hähnchen mit Reis und Gemüse','ca. 20 Min.'],['Abendessen','Eier mit Brot und warmem Gemüse','ca. 15 Min.'],['Snack','Obst nach Hunger','optional']]
+];
+const groceries=['Haferflocken','Skyr oder Naturjoghurt','Beeren (frisch oder TK)','Nüsse','Reis','Kichererbsen','Hähnchen oder Tofu','Champignons','Eier','Vollkornbrot','Gemüse nach Saison','Obst'];
+function rateMeal(i,kind){const menu=(data.currentMenu&&data.currentMenu.menu)||[];const m=menu[i];if(!m)return;data.mealFeedback=data.mealFeedback||{};const key=m[1].replace(/ \(gut als vorbereitbare Lunchbox\)/,'');data.mealFeedback[key]={rating:kind,updated:new Date().toISOString()};data.feedbackHistory=data.feedbackHistory||[];data.feedbackHistory.push({type:'meal',meal:key,value:kind,date:localISODate(),at:new Date().toISOString()});save();const labels={love:'Als Favorit gespeichert',again:'Für künftige Wochen vorgemerkt',dislike:'Wird künftig seltener vorgeschlagen',effort:'Künftig einfachere Alternativen bevorzugen'};alert(labels[kind]+'. BALANCE berücksichtigt das Feedback bei der nächsten Wochenplanung.');}
+let data=JSON.parse(localStorage.getItem('balanceApp')||'{}');
+function val(id){return document.getElementById(id).value}
+function set(id,v){if(v!==undefined&&document.getElementById(id))document.getElementById(id).value=v}
+function showTab(id){document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));if(id==='today')renderToday()}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+const BALANCE_DB='balance-app-v10';
+const BALANCE_STORE='snapshots';
+let storageReady=false;
+let hydrationComplete=false;
+function localISODate(d=new Date()){const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),day=String(d.getDate()).padStart(2,'0');return `${y}-${m}-${day}`}
+function openBalanceDb(){return new Promise((resolve,reject)=>{const req=indexedDB.open(BALANCE_DB,1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains(BALANCE_STORE))req.result.createObjectStore(BALANCE_STORE)};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
+async function writeDurableSnapshot(snapshot){const db=await openBalanceDb();return new Promise((resolve,reject)=>{const tx=db.transaction(BALANCE_STORE,'readwrite');const store=tx.objectStore(BALANCE_STORE);store.put(snapshot,'latest');store.put({date:localISODate(),savedAt:new Date().toISOString(),data:snapshot},'day-'+localISODate());tx.oncomplete=()=>{db.close();resolve(true)};tx.onerror=()=>{db.close();reject(tx.error)}})}
+async function readDurableSnapshot(){const db=await openBalanceDb();return new Promise((resolve,reject)=>{const tx=db.transaction(BALANCE_STORE,'readonly');const req=tx.objectStore(BALANCE_STORE).get('latest');req.onsuccess=()=>{db.close();resolve(req.result||null)};req.onerror=()=>{db.close();reject(req.error)}})}
+function progressDate(d){return new Date(d+'T12:00:00')}
+function chartSvg(points,label){
+ if(!points.length)return '<div class="chart-empty">Noch keine Daten für diesen Parameter. Trage Werte über Check-in oder Fortschritt ein.</div>';
+ const W=520,H=170,L=38,R=12,T=12,B=28, vals=points.map(p=>p.value), min=Math.min(...vals),max=Math.max(...vals),pad=(max-min)||Math.max(Math.abs(max)*.08,1),lo=min-pad*.12,hi=max+pad*.12;
+ const x=i=>L+(points.length===1?(W-L-R)/2:i*(W-L-R)/(points.length-1));
+ const y=v=>T+(hi-v)/(hi-lo)*(H-T-B);
+ const path=points.map((p,i)=>(i?'L':'M')+x(i).toFixed(1)+','+y(p.value).toFixed(1)).join(' ');
+ const grid=[0,1,2,3].map(i=>{let yy=T+i*(H-T-B)/3, vv=hi-i*(hi-lo)/3;return `<line x1="${L}" y1="${yy}" x2="${W-R}" y2="${yy}" stroke="#34423a" stroke-width="1"/><text x="${L-7}" y="${yy+4}" fill="#aab4ae" font-size="10" text-anchor="end">${Number(vv.toFixed(1))}</text>`}).join('');
+ const dots=points.map((p,i)=>`<circle cx="${x(i)}" cy="${y(p.value)}" r="3.5" fill="#a9c5ad"><title>${p.date}: ${p.value} ${label}</title></circle>`).join('');
+ const first=points[0].date.slice(5),last=points[points.length-1].date.slice(5);
+ return `<svg class="chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${label} im Zeitverlauf">${grid}<path d="${path}" fill="none" stroke="#9dbba3" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>${dots}<text x="${L}" y="${H-7}" fill="#aab4ae" font-size="10">${first}</text><text x="${W-R}" y="${H-7}" fill="#aab4ae" font-size="10" text-anchor="end">${last}</text></svg>`;
+}
+function renderProgressCharts(){
+ const root=document.getElementById('progressCharts');if(!root)return;
+ const range=document.getElementById('progressRange')?.value||'30';
+ const cutoff=range==='all'?'0000-00-00':localISODate(new Date(Date.now()-(Number(range)-1)*86400000));
+ const checks=[...(data.checkinHistory||[])];if(data.checkin&&!checks.some(x=>x.date===data.checkin.date))checks.push(data.checkin);
+ const dedup=Object.values(checks.reduce((a,x)=>{if(x.date)a[x.date]=x;return a},{})).filter(x=>x.date>=cutoff).sort((a,b)=>a.date.localeCompare(b.date));
+ const weights=(data.history||[]).filter(x=>x.date>=cutoff&&Number.isFinite(+x.weight)).sort((a,b)=>a.date.localeCompare(b.date));
+ const daily=Object.entries(data.dailyRecords||{}).filter(([d])=>d>=cutoff).sort((a,b)=>a[0].localeCompare(b[0]));
+ const metrics=[
+  {title:'Gewicht',unit:'kg',points:weights.map(x=>({date:x.date,value:+x.weight})),latest:weights.at(-1)?.weight},
+  {title:'Energie',unit:'/10',points:dedup.filter(x=>Number.isFinite(+x.energy)).map(x=>({date:x.date,value:+x.energy})),latest:dedup.filter(x=>Number.isFinite(+x.energy)).at(-1)?.energy},
+  {title:'Schlaf',unit:'Std.',points:dedup.filter(x=>Number.isFinite(+x.sleep)).map(x=>({date:x.date,value:+x.sleep})),latest:dedup.filter(x=>Number.isFinite(+x.sleep)).at(-1)?.sleep},
+  {title:'Hunger',unit:'/10',points:dedup.filter(x=>Number.isFinite(+x.hunger)).map(x=>({date:x.date,value:+x.hunger})),latest:dedup.filter(x=>Number.isFinite(+x.hunger)).at(-1)?.hunger},
+  {title:'Umsetzung der Tagesaufgaben',unit:'%',points:daily.map(([date,r])=>{const a=Object.values(r.tasks||{});return a.length?{date,value:Math.round(a.filter(Boolean).length/a.length*100)}:null}).filter(Boolean),latest:null}
+ ];
+ root.innerHTML=metrics.map(m=>{const latest=m.points.at(-1);const value=latest?`${latest.value} ${m.unit}`:'—';return `<div class="chart-card"><div class="chart-head"><div><b>${m.title}</b><div class="muted small">${m.points.length} Messpunkte</div></div><div class="chart-value">${value}</div></div>${chartSvg(m.points,m.unit)}<div class="chart-caption"><span>${m.points.length?'Erster bis letzter Eintrag':'Noch keine Messwerte'}</span><span>${m.points.length?m.points.at(-1).date:''}</span></div></div>`}).join('');
+}
+function updateProgressTimeline(){const el=document.getElementById('progressTimeline');if(!el)return;const entries=Object.entries(data.progressHistory||{}).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,14);el.innerHTML=entries.map(([date,x])=>`<div class="item"><b>${date}</b><p>${x.checkin?'Check-in · Energie '+x.checkin.energy+'/10 · Schlaf '+x.checkin.sleep+' h':'Kein Check-in'}${x.day?' · Tagesniveau '+x.day.level:''}${x.weight?' · Gewicht '+x.weight+' kg':''}</p><p>${x.note||''}</p></div>`).join('')||'<p>Noch keine täglichen Verlaufsdaten. Speichere deinen ersten Check-in oder Tagesabschluss.</p>'}
+function recordProgressDay(){data.progressHistory=data.progressHistory||{};const key=localISODate();const prior=data.progressHistory[key]||{};data.progressHistory[key]={...prior,date:key,checkin:data.checkin&&data.checkin.date===key?{...data.checkin}:prior.checkin,day:data.dailyRecords&&data.dailyRecords[key]?JSON.parse(JSON.stringify(data.dailyRecords[key])):prior.day,weight:(data.history||[]).filter(x=>x.date===key).slice(-1)[0]?.weight||prior.weight,note:(data.dailyRecords&&data.dailyRecords[key]&&data.dailyRecords[key].note)||prior.note,updatedAt:new Date().toISOString()};}
+function save(){try{recordProgressDay();const serialized=JSON.stringify(data);localStorage.setItem('balanceApp',serialized);localStorage.setItem('balanceApp_v10',serialized);document.getElementById('storageStatus')&&(document.getElementById('storageStatus').textContent='Lokal gespeichert · '+new Date().toLocaleTimeString());if(!hydrationComplete){updateProgressTimeline();return;}writeDurableSnapshot(data).then(()=>{storageReady=true;hydrationComplete=true;writeDurableSnapshot(data).catch(()=>{});const el=document.getElementById('storageStatus');if(el)el.textContent='Gespeichert: Browser-Speicher + lokale Datenbank · '+new Date().toLocaleTimeString();}).catch(()=>{const el=document.getElementById('storageStatus');if(el)el.textContent='Im Browser gespeichert; zusätzliche Datenbank-Sicherung derzeit nicht verfügbar.'});updateProgressTimeline();}catch(e){const el=document.getElementById('storageStatus');if(el)el.textContent='Speichern fehlgeschlagen: '+e.message;}}
+async function restoreDurableIfNeeded(){try{const backup=await readDurableSnapshot();const current=JSON.parse(localStorage.getItem('balanceApp')||'{}');if(backup&&Object.keys(backup).length>Object.keys(current).length){data=backup;localStorage.setItem('balanceApp',JSON.stringify(data));localStorage.setItem('balanceApp_v10',JSON.stringify(data));loadProfile();renderAll();renderAdaptive();generateInsights();renderExperiments();renderShopping();}storageReady=true;hydrationComplete=true;writeDurableSnapshot(data).catch(()=>{});const el=document.getElementById('storageStatus');if(el)el.textContent='Speicher geprüft · Browser-Speicher und lokale Datenbank verfügbar.';updateProgressTimeline();}catch(e){const el=document.getElementById('storageStatus');if(el)el.textContent='Lokale Datenbank-Sicherung konnte nicht geprüft werden. Browser-Speicher bleibt aktiv.'}}
+function exportBalanceData(){const payload={app:'BALANCE',version:10,exportedAt:new Date().toISOString(),data};const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='BALANCE_backup_'+localISODate()+'.json';a.click();URL.revokeObjectURL(url)}
+function importBalanceData(event){const file=event.target.files&&event.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const parsed=JSON.parse(reader.result);const incoming=parsed.data||parsed;if(!incoming||typeof incoming!=='object'||Array.isArray(incoming))throw new Error('Ungültige Sicherungsdatei');if(!confirm('Vorhandene BALANCE-Daten mit der Sicherung zusammenführen? Bestehende Einträge bleiben erhalten, neuere Werte aus der Sicherung ergänzen sie.'))return;const merged={...data,...incoming};for(const k of ['experiments','checkinHistory','history']){merged[k]=[...(data[k]||[]),...(incoming[k]||[])].filter((x,i,a)=>a.findIndex(y=>String(y.id||y.date||JSON.stringify(y))===String(x.id||x.date||JSON.stringify(x)))===i)}merged.dailyRecords={...(data.dailyRecords||{}),...(incoming.dailyRecords||{})};merged.progressHistory={...(data.progressHistory||{}),...(incoming.progressHistory||{})};data=merged;save();loadProfile();renderAll();renderAdaptive();generateInsights();renderExperiments();renderShopping();alert('Sicherung importiert.');}catch(e){alert('Import nicht möglich: '+e.message)}finally{event.target.value=''}};reader.readAsText(file)}
+function buildShifts(){document.getElementById('shifts').innerHTML=days.map((d,i)=>`<div class="span4"><label>${d}</label><input id="shift${i}" placeholder="z. B. 08:00–16:00"></div>`).join('')}
+buildShifts();
+let selectedShiftImage=null;
+const SHIFT_DB='balance-plan-local', SHIFT_STORE='uploads';
+function openShiftDb(){return new Promise((resolve,reject)=>{const req=indexedDB.open(SHIFT_DB,1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains(SHIFT_STORE))req.result.createObjectStore(SHIFT_STORE)};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
+async function saveShiftImage(blob){const db=await openShiftDb();return new Promise((resolve,reject)=>{const tx=db.transaction(SHIFT_STORE,'readwrite');tx.objectStore(SHIFT_STORE).put(blob,'shift-image');tx.oncomplete=()=>{db.close();resolve()};tx.onerror=()=>reject(tx.error)})}
+async function deleteShiftImage(){const db=await openShiftDb();return new Promise((resolve,reject)=>{const tx=db.transaction(SHIFT_STORE,'readwrite');tx.objectStore(SHIFT_STORE).delete('shift-image');tx.oncomplete=()=>{db.close();resolve()};tx.onerror=()=>reject(tx.error)})}
+const shiftFileInput=document.getElementById('shiftImage');
+shiftFileInput.addEventListener('change',()=>{const f=shiftFileInput.files&&shiftFileInput.files[0];if(!f)return;selectedShiftImage=f;const img=document.getElementById('shiftImagePreview');img.src=URL.createObjectURL(f);img.hidden=false;document.getElementById('ocrStatus').textContent='Bild ausgewählt. Starte die Texterkennung.';saveShiftImage(f).catch(()=>{document.getElementById('ocrStatus').textContent='Bildvorschau verfügbar; lokale Speicherung war nicht möglich.'})});
+async function recognizeShiftImage(){
+ const file=selectedShiftImage||(shiftFileInput.files&&shiftFileInput.files[0]);
+ if(!file){document.getElementById('ocrStatus').textContent='Bitte zuerst ein Bild auswählen.';return}
+ if(!window.Tesseract){document.getElementById('ocrStatus').textContent='Die OCR-Bibliothek konnte nicht geladen werden. Prüfe die Internetverbindung und lade die Seite erneut.';return}
+ const btn=document.getElementById('recognizeShiftBtn'),status=document.getElementById('ocrStatus'),wrap=document.getElementById('ocrProgressWrap'),bar=document.getElementById('ocrProgressBar');
+ btn.disabled=true;wrap.hidden=false;bar.style.width='0%';status.textContent='Texterkennung wird vorbereitet …';
+ try{
+  const result=await Tesseract.recognize(file,'deu+eng',{logger:m=>{if(m.status){status.textContent=m.status==='recognizing text'?'Text wird erkannt …':m.status==='loading language traineddata'?'Sprachmodell wird geladen …':'Texterkennung: '+m.status}if(m.progress!==undefined)bar.style.width=Math.round(m.progress*100)+'%'}});
+  document.getElementById('ocrText').value=(result.data.text||'').trim();status.textContent='Erkennung abgeschlossen. Bitte Text und Zuordnung prüfen; noch nichts wurde automatisch gespeichert.';
+ }catch(e){status.textContent='Texterkennung fehlgeschlagen. Du kannst die Schichten weiterhin manuell eintragen.'}
+ finally{btn.disabled=false}
+}
+function extractTimes(line){return (line.match(/(?:[01]?\d|2[0-3])[:.]\d{2}/g)||[]).map(t=>t.replace('.',':'))}
+function applyRecognizedShifts(){
+ const text=document.getElementById('ocrText').value; if(!text.trim()){document.getElementById('ocrStatus').textContent='Kein erkannter Text vorhanden.';return}
+ const aliases=[['montag','mo'],['dienstag','di'],['mittwoch','mi'],['donnerstag','do'],['freitag','fr'],['samstag','sa'],['sonntag','so']];
+ const lines=text.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);let found=0;
+ aliases.forEach((names,i)=>{let candidates=[];for(const line of lines){const low=line.toLowerCase();if(names.some(n=>new RegExp('(^|[^a-zäöü])'+n+'([^a-zäöü]|$)','i').test(low))){const ts=extractTimes(line);if(ts.length>=2)candidates.push(ts)}}if(candidates.length){document.getElementById('shift'+i).value=candidates[0][0]+'–'+candidates[0][1];found++}});
+ if(found){document.getElementById('ocrStatus').textContent=found+' Wochentag(e) mit direkt zugeordneten Zeiten erkannt und in die Profilfelder eingetragen. Bitte kontrollieren und anschließend „Profil und Arbeitsplan speichern“ wählen.';showTab('profile')}else{document.getElementById('ocrStatus').textContent='Keine eindeutigen Tages-Zeit-Paare erkannt. Der erkannte Text steht oben; bitte Zeiten manuell in „Mein Profil“ eintragen.'}
+}
+function clearShiftImage(){selectedShiftImage=null;shiftFileInput.value='';const img=document.getElementById('shiftImagePreview');img.removeAttribute('src');img.hidden=true;deleteShiftImage().catch(()=>{});document.getElementById('ocrStatus').textContent='Bild entfernt. Bereits gespeicherte Arbeitszeiten bleiben erhalten.'}
+function saveProfile(){
+ let ids=['age','height','weight','goal','budget','store','dietType','allergies','foodPrefs','sportPrefs','intolerances','meds','labs','healthNotes'];
+ ids.forEach(id=>data[id]=val(id));data.shifts=days.map((_,i)=>val('shift'+i));save();document.getElementById('profileSaved').textContent=' Gespeichert.';renderAll()
+}
+function loadProfile(){
+ let ids=['age','height','weight','goal','budget','store','dietType','allergies','foodPrefs','sportPrefs','intolerances','meds','labs','healthNotes'];
+ ids.forEach(id=>{if(data[id]!==undefined)set(id,data[id])});(data.shifts||[]).forEach((v,i)=>set('shift'+i,v))
+}
+function saveCheckin(){
+ data.checkin={energy:+val('energy'),sleep:+val('sleep'),hunger:+val('hunger'),workload:val('workload'),health:val('health'),cycle:val('cycle'),notes:val('notes'),date:localDate(new Date())};save();
+ let c=data.checkin, msg='Check-in gespeichert. ';
+ if(c.health==='ill'||c.health==='symptoms')msg+='Heute kein intensives Training einplanen; bei Krankheit ausruhen und medizinischen Rat beachten.';
+ else if(c.energy<=3||c.workload==='high')msg+='Heute eher Erholung oder lockere Bewegung statt eines intensiven Workouts.';
+ else if(c.energy<=5)msg+='Heute eine kürzere, moderate Einheit wählen und auf dein Körpergefühl achten.';
+ else msg+='Dein geplanter moderater Trainingsreiz kann stattfinden, sofern du dich weiterhin gut fühlst.';
+ document.getElementById('checkResult').innerHTML='<div class="success">'+msg+'</div>';renderAll()
+}
+function scheduleForDay(i){
+ let shift=(data.shifts||[])[i]||'';
+ if(!shift)return ['08:00','Frühstück', '12:30','Mittagessen','17:00','Workout / Spaziergang','18:30','Abendessen'];
+ let m=shift.match(/(\d{1,2}:\d{2})\s*[–-]\s*(\d{1,2}:\d{2})/);
+ if(!m)return ['Arbeitsplan','Bitte Zeitformat prüfen','08:00','Frühstück','18:00','Bewegung nach Energie'];
+ let start=m[1],end=m[2],h=+end.split(':')[0],min=+end.split(':')[1];
+ let after=String((h+1)%24).padStart(2,'0')+':'+String(min).padStart(2,'0');
+ return ['Vor Arbeit','Frühstück',start+'–'+end,'Arbeit / eingeplante Pause',after,'Erholung und spätes Mittagessen', 'Nach Erholung','kurzes Workout nur bei ausreichender Energie','Abends','Abendessen'];
+}
+function localDate(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
+function shiftForDate(d){return (data.shifts||[])[(d.getDay()+6)%7]||''}
+function shiftHours(shift){const m=(shift||'').match(/(\d{1,2}:\d{2})\s*[–-]\s*(\d{1,2}:\d{2})/);if(!m)return 0;const [sh,sm]=m[1].split(':').map(Number),[eh,em]=m[2].split(':').map(Number);let mins=eh*60+em-(sh*60+sm);if(mins<0)mins+=1440;return mins/60}
+function workoutForDay(d,shift,checkin){
+ const longShift=shiftHours(shift)>=6;
+ const ill=checkin&&(checkin.health==='ill'||checkin.health==='symptoms');
+ const tired=checkin&&(checkin.health==='tired'||checkin.energy<=3||checkin.workload==='high');
+ if(ill)return {title:'Regeneration statt Training',detail:'Bei Krankheit oder deutlichen Beschwerden kein Workout erzwingen. Ruhe und Erholung haben Vorrang.',videoId:null,videoTitle:null};
+ if(tired||longShift)return {title:'Sanfte Mobilität und lockere Bewegung',detail:'Nach einem langen oder belastenden Arbeitstag nur dann 5–15 Minuten lockere Mobilität oder einen Spaziergang, wenn es sich gut anfühlt. Bei müden Beinen keine zusätzliche intensive Beinbelastung.',videoId:'COO2S7lPBzA',videoTitle:'10 Minute Total Body Stretch – Tone and Tighten'};
+ const options=[
+  {title:'Gelenkschonendes Walking',detail:'20 Minuten lockere bis moderate Bewegung; Tempo so wählen, dass du dich noch unterhalten kannst.',videoId:'pKlSJPhWW6c',videoTitle:'20 Min Indoor Walk with Ab Focus – Jamie Mckagan Fitness'},
+  {title:'Ganzkörper-Krafttraining',detail:'Etwa 20 Minuten mit dem eigenen Körpergewicht; kontrolliert und ohne Schmerzen.',videoId:'nnvXY21wj_4',videoTitle:'20 Min Full Body Beginners Workout – Alex Crockford'},
+  {title:'Mobilität und Core',detail:'15 Minuten für Beweglichkeit und Rumpf; ideal als leichtere Einheit.',videoId:'COO2S7lPBzA',videoTitle:'10 Minute Total Body Stretch – Tone and Tighten'},
+  {title:'Walking oder leichtes Cardio',detail:'20–25 Minuten moderates Cardio nach deinem Befinden.',videoId:'pKlSJPhWW6c',videoTitle:'20 Min Indoor Walk with Ab Focus – Jamie Mckagan Fitness'},
+  {title:'Krafttraining ohne Geräte',detail:'20 Minuten Ganzkörpertraining; bei Muskelkater kürzen oder pausieren.',videoId:'nnvXY21wj_4',videoTitle:'20 Min Full Body Beginners Workout – Alex Crockford'},
+  {title:'Dehnen und Regeneration',detail:'10–15 Minuten sanfte Dehnung; kein Leistungsziel.',videoId:'COO2S7lPBzA',videoTitle:'10 Minute Total Body Stretch – Tone and Tighten'},
+  {title:'Aktive Erholung',detail:'Ein entspannter Spaziergang oder eine kurze Mobilitätseinheit – oder vollständige Pause.',videoId:'pKlSJPhWW6c',videoTitle:'20 Min Indoor Walk with Ab Focus – Jamie Mckagan Fitness'}
+ ];
+ let choice=options[(d.getDay()+6)%7];
+ const prefs=(data.sportPrefs||'').toLowerCase();
+ if(prefs.includes('kraft')&& !longShift) choice=options[1];
+ if(prefs.includes('walking')||prefs.includes('spazier')) choice=options[0];
+ const extra=checkin&&checkin.energy<=5?' Wähle eine kürzere Variante und beende die Einheit, wenn du dich unwohl fühlst.':'';
+ return {...choice,detail:choice.detail+extra};
+}
+let activeDayOffset=0, lastRenderedDate=localDate(new Date());
+function renderToday(offset=0){
+ activeDayOffset=offset;
+ const date=new Date();date.setHours(12,0,0,0);date.setDate(date.getDate()+offset);
+ const di=(date.getDay()+6)%7, dateKey=localDate(date), todayKey=localDate(new Date());
+ document.getElementById('todayDate').textContent=(offset?'Morgen · ':'Heute · ')+date.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'});
+ document.getElementById('showTodayBtn').classList.toggle('primary',offset===0);document.getElementById('showTomorrowBtn').classList.toggle('primary',offset===1);
+ document.getElementById('workoutHeading').textContent=offset?'Bewegung morgen':'Bewegung heute';
+ let w=+(data.weight||80),g=+(data.goal||60);document.getElementById('dashWeight').textContent=w.toFixed(1);document.getElementById('dashGoal').textContent='Ziel: '+g+' kg';let p=Math.max(0,Math.min(100,((w-g)/(w-g+1))*100));document.getElementById('progressBar').style.width=p+'%';
+ const savedCheckin=data.checkin&&data.checkin.date===todayKey?data.checkin:null;
+ const c=offset===0?savedCheckin:savedCheckin;
+ const shift=shiftForDate(date), hours=shiftHours(shift), low=c&&(c.health==='ill'||c.health==='symptoms'||c.energy<=3||c.workload==='high'||c.health==='tired');
+ document.getElementById('todayIntro').textContent=low?(c.health==='ill'||c.health==='symptoms'?'Dein letzter Check-in weist auf Krankheit oder Beschwerden hin. Erholung hat Vorrang.':'Dein letzter Check-in spricht für einen leichteren Tag. Passe Bewegung an dein Befinden an.'):(offset?'Morgenplan als Vorschlag – angepasst an den gespeicherten Wochentag und deine Arbeitszeit.':'Dein Plan ist ein flexibler Vorschlag. Passe ihn an Hunger, Energie und Alltag an.');
+ let sch=scheduleForDay(di);let sh='';for(let i=0;i<sch.length;i+=2)sh+=`<div class="day"><b>${sch[i]}</b><span>${sch[i+1]}</span></div>`;document.getElementById('schedule').innerHTML=sh;
+ const weekNo=Math.floor((new Date(date.getFullYear(),0,1).getTime()-(new Date(date.getFullYear(),0,1).getDay()+6)%7*86400000 + (date-new Date(date.getFullYear(),0,1)))/(7*86400000));
+ const weekShift=((weekNo%4)+4)%4;
+ let menu=mealRotation[(di+weekShift)%7].map(x=>[...x]);
+ const diet=data.dietType||'omnivore';
+ const prefs=(data.foodPrefs||'').toLowerCase(), intolerances=(data.intolerances||'').toLowerCase(), allergies=(data.allergies||'').toLowerCase();
+ if(diet==='vegetarian'||diet==='vegan')menu=menu.map(m=>[m[0],m[1].replace(/Hähnchen|Hähnchen oder Tofu|Fleisch/gi,'Tofu').replace(/Fisch/gi,'Tofu'),m[2]]);
+ if(diet==='pescetarian')menu=menu.map(m=>[m[0],m[1].replace(/Hähnchen oder Tofu/gi,'Fisch').replace(/Hähnchen/gi,'Fisch'),m[2]]);
+ if(diet==='vegan')menu=menu.map(m=>[m[0],m[1].replace(/Eier|Ei|Skyr|Joghurt|Kräuterquark|Kräuterjoghurt|Milch/gi,'pflanzliche Alternative'),m[2]]);
+ if(intolerances.includes('laktose')||prefs.includes('laktosefrei'))menu=menu.map(m=>[m[0],m[1].replace(/Skyr|Joghurt|Kräuterquark|Kräuterjoghurt/gi,'laktosefreie Alternative'),m[2]]);
+ if(intolerances.includes('gluten'))menu=menu.map(m=>[m[0],m[1].replace(/Vollkornbrot|Brot/gi,'glutenfreies Brot'),m[2]]);
+ if(shift && hours>=5){menu[1][1]+=' (gut als vorbereitbare Lunchbox)';}
+ const allergenTerms=allergies.split(/[,;\n]+/).map(x=>x.trim().toLowerCase()).filter(Boolean);
+ menu=menu.map((m,i)=>{const hit=allergenTerms.find(a=>a && m[1].toLowerCase().includes(a));return hit?[m[0],'Bitte ersetzen: enthält möglicherweise deinen angegebenen Allergiebegriff „'+hit+'“. Wähle erst nach Prüfung der Zutaten eine sichere Alternative.',m[2]]:m;});
+ menu=menu.map((m,i)=>{const fb=(data.mealFeedback||{})[m[1].replace(/ \(gut als vorbereitbare Lunchbox\)/,'')];if(!fb)return m;if(fb.rating==='dislike')return [m[0],i===0?'Haferflocken oder Rührei mit Brot':i===1?'Reis mit Ei und warmem Gemüse':'Einfache Eier- oder Hähnchenpfanne mit Gemüse',m[2]];if(fb.rating==='effort')return [m[0],i===0?'Schnelle Haferflocken oder Eier mit Brot':i===1?'Vorgekochter Reis mit Ei oder Hähnchen': 'Schnelle Pfanne mit Ei und Gemüse','ca. 10–15 Min.'];return m;});
+ data.currentMenu={date:dateKey,week:weekNo,menu};
+ document.getElementById('meals').innerHTML=menu.map((m,i)=>{const logged=(data.mealOverrides||{})[dateKey+'_'+i];return `<div class="item"><b>${m[0]}</b><div>${m[1]}</div><span class="muted">${m[2]}</span>${logged?`<p class="success">Tatsächlich gegessen: <b>${escapeHtml(logged.actual)}</b> · ${escapeHtml(logged.sourceLabel)}</p>`:''}<details><summary class="btn" style="display:inline-block;cursor:pointer">${logged?'Eintrag ändern':'Was hast du tatsächlich gegessen?'}</summary><div class="grid" style="margin-top:10px"><div class="span6"><label>Situation</label><select id="mealSource${i}"><option value="planned">Geplantes Gericht</option><option value="leftovers">Reste / Meal Prep</option><option value="work">Bei der Arbeit gekauft</option><option value="out">Auswärts gegessen</option><option value="home">Anders selbst gekocht</option><option value="skipped">Keine Mahlzeit gegessen</option></select></div><div class="span6"><label>Was genau? (optional bei ausgelassen)</label><input id="mealActual${i}" placeholder="z. B. Hähnchen-Sandwich und Obst" value="${logged?escapeAttr(logged.actual):''}"></div><div class="span12"><label>Optional: Wie ausgewogen war es?</label><select id="mealBalance${i}"><option value="unknown">Nicht bewerten / weiß ich nicht</option><option value="balanced">Enthielt Protein und Gemüse/Obst oder Ballaststoffe</option><option value="some">Teilweise ausgewogen</option><option value="light">Eher wenig sättigend – später ggf. ergänzen</option></select></div><div class="span12 actions"><button class="btn primary" onclick="saveMealOverride('${dateKey}',${i},'${escapeAttr(m[0])}')">Tatsächliche Mahlzeit speichern</button><button class="btn" onclick="clearMealOverride('${dateKey}',${i})">Plan wiederherstellen</button></div></div></details><div class="actions"><button class="btn" onclick="rateMeal(${i},'love')">Mag ich</button><button class="btn" onclick="rateMeal(${i},'again')">Wieder einplanen</button><button class="btn" onclick="rateMeal(${i},'dislike')">Nicht meins</button><button class="btn" onclick="rateMeal(${i},'effort')">Zu aufwendig</button></div></div>`}).join('')+(offset&&savedCheckin?'<p class="small">Die Energie-Einschätzung basiert auf deinem letzten Check-in von heute und ist keine Vorhersage für morgen.</p>':'');
+ save();renderShopping();
+ const rec=workoutForDay(date,shift,c);
+ const video=rec.videoId?`<div class="video-wrap"><iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/${rec.videoId}?playsinline=1&rel=0&iv_load_policy=3&fs=1" title="${rec.videoTitle}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>`:'';
+ document.getElementById('workout').innerHTML=`<p><b>${rec.title}</b></p><p>${rec.detail}</p>${video}<p class="small">${shift?'Berücksichtigt: Arbeitszeit '+shift+(hours>=6?' (längere Schicht)':''):'Keine Arbeitszeit für diesen Wochentag gespeichert.'}</p>`;
+}
+function renderWeek(){document.getElementById('weekPlan').innerHTML=days.map((d,i)=>`<div class="item"><h3>${d} ${((data.shifts||[])[i])?'<span class="pill">Arbeit '+data.shifts[i]+'</span>':'<span class="pill">Flexibler Tag</span>'}</h3><div class="muted">${i%2===0?'Moderate Bewegung oder Krafttraining':'Walking, Mobilität oder Erholung'} · Mahlzeiten aus deinem Basisplan · Einkauf und Vorbereitung nach Zeitfenster</div></div>`).join('')}
+function renderShopping(){
+ const now=new Date();const monday=new Date(now);monday.setHours(12,0,0,0);monday.setDate(monday.getDate()-((monday.getDay()+6)%7));
+ const jan1=new Date(now.getFullYear(),0,1);const weekNo=Math.floor((now-jan1)/604800000);const weekShift=((weekNo%4)+4)%4;
+ let all=[];
+ days.forEach((_,i)=>{const d=new Date(monday);d.setDate(monday.getDate()+i);const key=localDate(d);mealRotation[(i+weekShift)%7].forEach((m,mi)=>{const logged=(data.mealOverrides||{})[key+'_'+mi];if(!logged||logged.source==='planned')all.push([...m]);});});
+ const diet=data.dietType||'omnivore';
+ if(diet==='vegetarian'||diet==='vegan')all=all.map(m=>[m[0],m[1].replace(/Hähnchen|Fisch/gi,'Tofu'),m[2]]);
+ if(diet==='pescetarian')all=all.map(m=>[m[0],m[1].replace(/Hähnchen/gi,'Fisch'),m[2]]);
+ if(diet==='vegan')all=all.map(m=>[m[0],m[1].replace(/Eier|Ei|Skyr|Joghurt|Kräuterquark|Kräuterjoghurt|Milch/gi,'pflanzliche Alternative'),m[2]]);
+ if((data.intolerances||'').toLowerCase().includes('laktose'))all=all.map(m=>[m[0],m[1].replace(/Skyr|Joghurt|Kräuterquark|Kräuterjoghurt/gi,'laktosefreie Alternative'),m[2]]);
+ if((data.intolerances||'').toLowerCase().includes('gluten'))all=all.map(m=>[m[0],m[1].replace(/Vollkornbrot|Brot/gi,'glutenfreies Brot'),m[2]]);
+ const text=all.map(m=>m[1]).join(' ').toLowerCase();
+ const items=[['Haferflocken',/haferflocken|oats/],['Eier',/ei|omelett|rührei/],['Vollkornbrot',/brot/],['Joghurt / Skyr',/joghurt|skyr|quark/],['Beeren / Obst',/beeren|obst|apfel|banane/],['Nüsse',/nuss/],['Reis',/reis/],['Kichererbsen',/kichererbsen/],['Hähnchen',/hähnchen/],['Tofu',/tofu/],['Fisch',/fisch/],['Champignons',/champignon|pilz/],['Kürbis',/kürbis/],['Tomaten',/tomate/],['Paprika / Gemüse',/gemüse|paprika|gurke|ofengemüse/],['Rucola',/rucola/]];
+ const list=items.filter(([name,re])=>re.test(text));
+ document.getElementById('shoppingList').innerHTML=list.map(([g],i)=>`<label class="check"><input type="checkbox" id="g${i}" data-item="${g}"><span>${g}</span></label>`).join('')+'<p class="small">Die Liste berücksichtigt nur geplante Mahlzeiten, die nicht als ersetzt oder ausgelassen protokolliert wurden. Wenn du Reste isst, auswärts isst oder bei der Arbeit kaufst, werden die Zutaten des entsprechenden geplanten Gerichts aus dieser Liste herausgenommen. Mengen und Packungsgrößen sind noch nicht hinterlegt. Bei Allergien Zutatenetiketten und mögliche Kreuzkontaminationen prüfen.</p>';
+}
+function escapeHtml(v){return String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function escapeAttr(v){return String(v||'').replace(/[^a-zA-Z0-9 _äöüÄÖÜß.-]/g,'');}
+function saveMealOverride(dateKey,index,mealName){
+ const source=document.getElementById('mealSource'+index).value;const actual=document.getElementById('mealActual'+index).value.trim();const balance=document.getElementById('mealBalance'+index).value;
+ if(source!=='skipped'&&!actual&&source!=='planned'){alert('Bitte beschreibe kurz, was du gegessen hast.');return;}
+ const labels={planned:'Geplanter Speiseplan',leftovers:'Reste / Meal Prep',work:'Bei der Arbeit gekauft',out:'Auswärts gegessen',home:'Selbst gekocht',skipped:'Mahlzeit ausgelassen'};
+ data.mealOverrides=data.mealOverrides||{};data.mealOverrides[dateKey+'_'+index]={mealName,actual:source==='skipped'?'Keine Mahlzeit':(source==='planned'?(actual||mealName):actual),source,sourceLabel:labels[source],balance,updated:new Date().toISOString()};
+ data.mealLog=data.mealLog||{};data.mealLog[dateKey+'_'+index]=data.mealOverrides[dateKey+'_'+index];save();renderToday(activeDayOffset);renderShopping();
+}
+function clearMealOverride(dateKey,index){if(data.mealOverrides)delete data.mealOverrides[dateKey+'_'+index];if(data.mealLog)delete data.mealLog[dateKey+'_'+index];save();renderToday(activeDayOffset);renderShopping();}
+function resetChecks(){document.querySelectorAll('#shoppingList input[type=checkbox]').forEach(x=>x.checked=false)}
+function addWeight(){let d=val('logDate')||localDate(new Date()),w=+val('logWeight');if(!w)return;data.history=data.history||[];data.history.push({date:d,weight:w});data.history.sort((a,b)=>a.date.localeCompare(b.date));data.weight=w;save();set('weight',w);renderAll();renderProgressCharts()}
+function renderHistory(){let h=data.history||[];document.getElementById('weightHistory').innerHTML=h.length?h.slice().reverse().map(x=>`<div class="item">${x.date} — <b>${x.weight.toFixed(1)} kg</b></div>`).join(''):'<p>Noch keine Gewichtseinträge.</p>'}
+function renderAll(){renderToday();renderWeek();renderHistory()}
+set('logDate',localDate(new Date()));loadProfile();renderShopping();renderAll();
+setInterval(()=>{const nowKey=localDate(new Date());if(nowKey!==lastRenderedDate){lastRenderedDate=nowKey;renderToday(activeDayOffset);}},60000);
+
+// ===== BALANCE V5: Adaptive planning, recovery, insights and experiments =====
+data.dailyRecords = data.dailyRecords || {};
+data.experiments = data.experiments || [];
+data.insights = data.insights || [];
+function isoToday(){return localISODate()}
+function dayRecord(){return data.dailyRecords[isoToday()] || {level:'standard',tasks:{}}}
+function recommendedLevel(){
+ const c=data.checkin;
+ if(c && (c.health==='ill'||c.health==='symptoms')) return 'recovery';
+ if(c && (c.energy<=3 || c.workload==='high' || c.health==='tired')) return 'minimum';
+ if(c && c.energy<=5) return 'minimum';
+ return 'standard';
+}
+function renderAdaptive(){
+ const rec=recommendedLevel();
+ const level=document.getElementById('dayLevel');
+ if(!data.dailyRecords[isoToday()]) level.value=rec;
+ const advice={
+  minimum:'Empfehlung: Minimum. Ein kleiner Schritt reicht heute; bei Krankheit oder deutlichen Beschwerden ist Erholung sinnvoll.',
+  standard:'Empfehlung: Standard. Halte den Plan flexibel und passe ihn an deinen Tag an.',
+  extra:'Extra ist optional und nur sinnvoll, wenn Energie, Zeit und Erholung es erlauben.',
+  recovery:'Erholung hat Vorrang. Kein Training erzwingen.'
+ };
+ document.getElementById('levelAdvice').textContent=advice[level.value]||advice[rec];
+ document.getElementById('minimumText').textContent=(rec==='recovery')?'Erholung, Flüssigkeit und notwendige Ruhe.':'5–10 Minuten lockere Bewegung oder eine geplante Mahlzeit bewusst umsetzen.';
+ document.getElementById('standardText').textContent='20–30 Minuten moderate Bewegung (wenn passend) und Mahlzeiten flexibel vorbereiten.';
+ document.getElementById('extraText').textContent='Optional: kurze Kraft-/Mobilitätseinheit oder Vorbereitung für morgen. Nicht zusätzlich kompensieren.';
+ const tasks=level.value==='recovery'?['Erholung priorisieren','Essen und Trinken nach Bedarf','Belastung reduzieren']:level.value==='minimum'?['Eine kleine hilfreiche Bewegung oder bewusste Pause','Eine Mahlzeit nach Bedarf planen']:level.value==='extra'?['Moderate Bewegung, sofern passend','Mahlzeiten planen','Optional: zusätzliche Vorbereitung']:['Mahlzeiten nach Bedarf strukturieren','20–30 Minuten moderate Bewegung, falls Energie und Gesundheit passen','Erholung einplanen'];
+ const r=dayRecord();
+ document.getElementById('dayTasks').innerHTML=tasks.map((t,i)=>`<label class="check"><input type="checkbox" ${r.tasks&&r.tasks[i]?'checked':''} onchange="toggleTask(${i},this.checked)"><span>${t}</span></label>`).join('');
+ document.getElementById('dayNote').value=r.note||'';
+ document.getElementById('missReason').value=r.reason||'';
+ renderWeeklyReview();
+}
+function saveDayPlan(){const r=dayRecord();r.level=document.getElementById('dayLevel').value;data.dailyRecords[isoToday()]=r;save();renderAdaptive()}
+function toggleTask(i,v){const r=dayRecord();r.tasks=r.tasks||{};r.tasks[i]=v;data.dailyRecords[isoToday()]=r;save()}
+function saveDayFeedback(){
+ const r=dayRecord();r.level=document.getElementById('dayLevel').value;r.note=document.getElementById('dayNote').value.trim();r.reason=document.getElementById('missReason').value;r.updatedAt=new Date().toISOString();data.dailyRecords[isoToday()]=r;save();
+ const checked=Object.values(r.tasks||{}).filter(Boolean).length;
+ let msg=checked?'Du hast hilfreiche Schritte umgesetzt.':'Heute wurde nichts als erledigt markiert.';
+ if(r.reason) msg+=' Grund der Unterbrechung: '+r.reason+'.';
+ msg+=' Es gibt keine Nachholpflicht. Passe den nächsten Schritt an deine tatsächliche Energie und Zeit an.';
+ document.getElementById('recoveryOutput').innerHTML='<div class="success">'+msg+'</div>';
+ renderWeeklyReview();
+}
+function renderWeeklyReview(){
+ const since=new Date();since.setDate(since.getDate()-6);const start=since.toISOString().slice(0,10);
+ const entries=Object.entries(data.dailyRecords).filter(([d])=>d>=start&&d<=isoToday());
+ let total=0,done=0,mins=0,recovery=0,causes={};
+ entries.forEach(([d,r])=>{const vals=Object.values(r.tasks||{});total+=vals.length;done+=vals.filter(Boolean).length;if(r.level==='minimum')mins++;if(r.level==='recovery')recovery++;if(r.reason)causes[r.reason]=(causes[r.reason]||0)+1});
+ const pct=total?Math.round(done/total*100):0;
+ const cause=Object.entries(causes).sort((a,b)=>b[1]-a[1])[0];
+ document.getElementById('weeklyReview').innerHTML=`<div class="grid"><div class="span4"><div class="stat">${entries.length}</div><p>Tage mit dokumentiertem Tagesplan</p></div><div class="span4"><div class="stat">${total?pct+'%':'—'}</div><p>Umsetzung markierter Schritte</p></div><div class="span4"><div class="stat">${recovery}</div><p>Erholungstage dokumentiert</p></div></div><p>${cause?'Häufigster dokumentierter Störfaktor: '+cause[0]+'.':'Noch kein wiederkehrender Störfaktor erkennbar.'} ${entries.length<3?'Für aussagekräftigere Muster werden mehr Check-ins benötigt.':'Die Werte beschreiben deine Einträge, nicht deine Willenskraft. Prüfe auch, ob der Plan realistisch war.'}</p>`;
+}
+function generateInsights(){
+ const checks=data.checkinHistory||[];if(data.checkin)checks.push(data.checkin);
+ const unique=checks.filter((x,i,a)=>a.findIndex(y=>y.date===x.date)===i);
+ const out=[];
+ if(unique.length<3){out.push({title:'Noch zu wenig Daten',body:'Sammle mindestens drei Check-ins an unterschiedlichen Tagen. Bis dahin wäre ein persönliches Muster spekulativ.',confidence:'Niedrig – Datenbasis unzureichend'});}
+ else{
+  const avg=key=>unique.reduce((s,x)=>s+(+x[key]||0),0)/unique.length;
+  const low=unique.filter(x=>+x.energy<=4);
+  if(low.length>=2)out.push({title:'Niedrige Energie taucht wiederholt auf',body:`${low.length} von ${unique.length} erfassten Check-ins hatten Energie 4 oder niedriger. Prüfe, ob Schlaf, Arbeitsbelastung oder Tageszeit damit zusammenhängen.`,confidence:'Beobachtung – Zusammenhang noch nicht geprüft'});
+  const highwork=unique.filter(x=>x.workload==='high');
+  if(highwork.length>=2)out.push({title:'Mehrere Tage mit hoher Arbeitsbelastung',body:`${highwork.length} Check-ins enthielten hohe Arbeitsbelastung. Beobachte, ob an solchen Tagen kürzere Pläne realistischer sind.`,confidence:'Beobachtung – keine Kausalitätsaussage'});
+  out.push({title:'Deine durchschnittlichen Check-in-Werte',body:`Energie im Mittel ${avg('energy').toFixed(1)}/10 · Schlaf ${avg('sleep').toFixed(1)} Stunden · Hunger ${avg('hunger').toFixed(1)}/10.`,confidence:'Deskriptive Zusammenfassung'});
+ }
+ out.forEach(x=>{const old=(data.insights||[]).find(y=>y.title===x.title);if(old&&old.feedback)x.feedback=old.feedback});data.insights=out;save();
+ document.getElementById('insightBoard').innerHTML=out.map((x,i)=>`<div class="item"><h2>${x.title}</h2><p>${x.body}</p><span class="pill">${x.confidence}</span><div class="actions"><button class="btn" onclick="rateInsight(${i},'useful')">Trifft zu</button><button class="btn" onclick="rateInsight(${i},'notyet')">Trifft nicht zu / unklar</button></div></div>`).join('');
+}
+function rateInsight(i,v){data.insights[i].feedback=v;data.feedbackHistory=data.feedbackHistory||[];data.feedbackHistory.push({type:'insight',title:data.insights[i].title,value:v,date:isoToday(),at:new Date().toISOString()});save();document.getElementById('insightBoard').children[i].insertAdjacentHTML('beforeend',`<p class="success">Rückmeldung gespeichert: ${v==='useful'?'Insight trifft zu':'Insight unklar oder trifft nicht zu'}.</p>`)}
+function startExperiment(){
+ const h=document.getElementById('experimentHypothesis').value.trim(),a=document.getElementById('experimentAction').value.trim();
+ if(!h||!a){alert('Bitte Hypothese und konkrete Veränderung eintragen.');return}
+ data.experiments.push({id:Date.now(),hypothesis:h,action:a,start:document.getElementById('experimentStart').value||isoToday(),days:+document.getElementById('experimentDays').value||14,measure:document.getElementById('experimentMeasure').value.trim(),status:'läuft',created:isoToday()});save();renderExperiments();
+}
+function renderExperiments(){
+ const el=document.getElementById('experimentBoard');if(!el)return;
+ el.innerHTML=(data.experiments||[]).slice().reverse().map(x=>`<div class="item"><h3>${x.hypothesis}</h3><p><b>Veränderung:</b> ${x.action}</p><p><b>Zeitraum:</b> ${x.start} · ${x.days} Tage · <b>Messgröße:</b> ${x.measure||'nicht festgelegt'}</p><p><b>Status:</b> ${x.status}</p>${(x.observations||[]).length?`<p><b>Beobachtungsverlauf:</b> ${(x.observations||[]).map(o=>o.date+': '+o.text).join(' · ')}</p>`:''}<label>Beobachtung / Ergebnis</label><textarea id="expResult${x.id}" placeholder="Was ist passiert? Welche Unsicherheit bleibt?">${x.result||''}</textarea><div class="actions"><button class="btn" onclick="saveExperimentResult(${x.id})">Ergebnis speichern</button><button class="btn" onclick="finishExperiment(${x.id})">Als ausgewertet markieren</button></div></div>`).join('')||'<p>Noch keine Experimente angelegt.</p>';
+}
+function saveExperimentResult(id){const x=data.experiments.find(e=>e.id===id);if(!x)return;const result=document.getElementById('expResult'+id).value;x.observations=x.observations||[];if(result.trim())x.observations.push({date:isoToday(),text:result.trim(),savedAt:new Date().toISOString()});x.result=result;save();renderExperiments()}
+function finishExperiment(id){const x=data.experiments.find(e=>e.id===id);if(!x)return;x.result=document.getElementById('expResult'+id).value;x.observations=x.observations||[];if(x.result.trim())x.observations.push({date:isoToday(),text:x.result.trim(),savedAt:new Date().toISOString()});x.status='ausgewertet';x.finished=isoToday();save();renderExperiments()}
+const _oldSaveCheckin=saveCheckin;
+saveCheckin=function(){
+ _oldSaveCheckin();
+ data.checkinHistory=data.checkinHistory||[];
+ data.checkinHistory=data.checkinHistory.filter(x=>x.date!==data.checkin.date);
+ data.checkinHistory.push({...data.checkin});
+ data.checkinHistory=data.checkinHistory.slice(-365);
+ save();
+ renderAdaptive();
+};
+const _oldRenderAll=renderAll;
+renderAll=function(){_oldRenderAll();renderAdaptive();generateInsights();renderExperiments()};
+const _oldShowTab=showTab;
+showTab=function(id){_oldShowTab(id);if(id==='progress')renderProgressCharts();if(id==='adaptive')renderAdaptive();if(id==='discovery'){generateInsights();renderExperiments()}};
+document.getElementById('experimentStart').value=isoToday();
+
+</script>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>
+(function(){
+ const firebaseConfig={apiKey:"AIzaSyDARjD1-sNoZsivPHQnW5ivtDFFGnI5yMI",authDomain:"balance-46321.firebaseapp.com",projectId:"balance-46321",storageBucket:"balance-46321.firebasestorage.app",messagingSenderId:"1006327611734",appId:"1:1006327611734:web:c591b7efbf7f840bc2d6f7",measurementId:"G-TCF0205WMK"};
+ const statusEl=()=>document.getElementById('cloudStatus');
+ let auth=null,db=null,user=null,syncTimer=null;
+ function status(t){if(statusEl())statusEl().textContent=t;}
+ function controls(){
+  const signIn=document.getElementById('googleSignInBtn'), signOut=document.getElementById('googleSignOutBtn'), upload=document.getElementById('cloudUploadBtn'), download=document.getElementById('cloudDownloadBtn');
+  if(signIn)signIn.disabled=!!user;if(signOut)signOut.disabled=!user;if(upload)upload.disabled=!user;if(download)download.disabled=!user;
+ }
+ try{
+  if(!window.firebase)throw new Error('Firebase-SDK konnte nicht geladen werden. Bitte Internetverbindung oder Inhaltsblocker prüfen.');
+  if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
+  auth=firebase.auth();db=firebase.firestore();
+  auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(e=>status('Anmeldespeicherung: '+e.message));
+  auth.onAuthStateChanged(u=>{
+   user=u;controls();
+   if(u)status('Angemeldet als '+(u.email||u.displayName||'Google-Konto')+'. Deine lokalen Daten bleiben erhalten. Wähle Laden oder Hochladen.');
+   else status('Nicht angemeldet. Deine Daten werden lokal auf diesem Gerät gespeichert.');
+  });
+  auth.getRedirectResult().then(result=>{
+   if(result && result.user)status('Google-Anmeldung erfolgreich. Willkommen '+(result.user.displayName||result.user.email||'bei BALANCE')+'.');
+  }).catch(e=>status('Google-Anmeldung fehlgeschlagen ('+(e.code||'Fehler')+'): '+e.message));
+ }catch(e){status('Firebase konnte nicht gestartet werden: '+e.message);}
+ window.balanceGoogleSignIn=async function(){
+  if(!auth){status('Firebase ist noch nicht bereit. Bitte Seite neu laden.');return;}
+  try{const provider=new firebase.auth.GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account'});status('Du wirst jetzt sicher zu Google weitergeleitet. Nach der Anmeldung kehrst du automatisch zu BALANCE zurück.');await auth.signInWithRedirect(provider);}
+  catch(e){status('Google-Anmeldung konnte nicht gestartet werden ('+(e.code||'Fehler')+'): '+e.message);}
+ };
+ window.balanceGoogleSignOut=async function(){try{await auth.signOut();}catch(e){status('Abmeldung fehlgeschlagen: '+e.message);}};
+ window.balanceUploadCloud=async function(){if(!user)return;try{status('Daten werden in deine persönliche Cloud-Sicherung übertragen …');const payload=JSON.parse(JSON.stringify(data));await db.collection('users').doc(user.uid).set({appData:payload,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),schemaVersion:12},{merge:true});status('Cloud-Sicherung erfolgreich. Letzter Upload: '+new Date().toLocaleString('de-DE'));}catch(e){status('Cloud-Sicherung fehlgeschlagen: '+e.message+' Prüfe die Firestore-Sicherheitsregeln.');}};
+ window.balanceDownloadCloud=async function(){if(!user)return;if(!confirm('Cloud-Daten laden und die aktuell geöffneten BALANCE-Daten auf diesem Gerät ersetzen? Für Sicherheit vorher ggf. unter „Daten sichern“ exportieren.'))return;try{status('Cloud-Daten werden geladen …');const snap=await db.collection('users').doc(user.uid).get();if(!snap.exists||!snap.data().appData){status('Für dieses Konto gibt es noch keine Cloud-Sicherung. Lade zuerst lokale Daten hoch.');return;}data=snap.data().appData;localStorage.setItem('balanceApp',JSON.stringify(data));localStorage.setItem('balanceApp_v10',JSON.stringify(data));if(typeof writeDurableSnapshot==='function')await writeDurableSnapshot(data);if(typeof loadProfile==='function')loadProfile();if(typeof renderAll==='function')renderAll();if(typeof renderAdaptive==='function')renderAdaptive();if(typeof generateInsights==='function')generateInsights();if(typeof renderExperiments==='function')renderExperiments();if(typeof renderShopping==='function')renderShopping();if(typeof renderProgressCharts==='function')renderProgressCharts();status('Cloud-Daten wurden auf dieses Gerät geladen.');}catch(e){status('Cloud-Daten konnten nicht geladen werden: '+e.message);}};
+ const oldSave=window.save;
+ if(typeof oldSave==='function'){window.save=function(){oldSave.apply(this,arguments);if(user){clearTimeout(syncTimer);syncTimer=setTimeout(()=>window.balanceUploadCloud(),1800);}};}
+})();
+</script>
+
+</body></html>
