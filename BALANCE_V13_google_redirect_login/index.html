@@ -64,7 +64,7 @@ p,.muted{color:var(--muted)}
 <section class="card" id="cloudAccountCard" style="margin-bottom:16px;border:1px solid #53675b">
  <div class="eyebrow">Konto & Datensicherung</div><h2>Google-Konto und Cloud-Synchronisierung</h2>
  <p id="cloudStatus" class="small">Noch nicht angemeldet. Deine bisherigen Daten bleiben zunächst lokal auf diesem Gerät.</p>
- <div class="actions"><button class="btn primary" id="googleSignInBtn" type="button" onclick="balanceGoogleSignIn()">Mit Google anmelden</button><button class="btn" id="cloudUploadBtn" type="button" onclick="balanceUploadCloud()" disabled>Lokale Daten in die Cloud speichern</button><button class="btn" id="cloudDownloadBtn" type="button" onclick="balanceDownloadCloud()" disabled>Cloud-Daten auf dieses Gerät laden</button><button class="btn" id="googleSignOutBtn" type="button" onclick="balanceGoogleSignOut()" disabled>Abmelden</button></div>
+ <div id="signedOutActions" class="actions"><button class="btn primary" id="googleSignInBtn" type="button" onclick="balanceGoogleSignIn()">Mit Google anmelden</button></div><div id="signedInActions" class="actions" hidden><button class="btn primary" id="cloudUploadBtn" type="button" onclick="balanceUploadCloud()">Lokale Daten in die Cloud speichern</button><button class="btn" id="cloudDownloadBtn" type="button" onclick="balanceDownloadCloud()">Cloud-Daten auf dieses Gerät laden</button><button class="btn" id="googleSignOutBtn" type="button" onclick="balanceGoogleSignOut()">Abmelden</button></div>
  <p class="small">Beim ersten Anmelden werden lokale und Cloud-Daten nicht automatisch überschrieben. Du entscheidest ausdrücklich, welche Daten geladen oder hochgeladen werden.</p>
 </section>
 <nav id="tabs">
@@ -489,8 +489,9 @@ document.getElementById('experimentStart').value=isoToday();
  let auth=null,db=null,user=null,syncTimer=null;
  function status(t){if(statusEl())statusEl().textContent=t;}
  function controls(){
-  const signIn=document.getElementById('googleSignInBtn'), signOut=document.getElementById('googleSignOutBtn'), upload=document.getElementById('cloudUploadBtn'), download=document.getElementById('cloudDownloadBtn');
-  if(signIn)signIn.disabled=!!user;if(signOut)signOut.disabled=!user;if(upload)upload.disabled=!user;if(download)download.disabled=!user;
+  const signedOut=document.getElementById('signedOutActions'), signedIn=document.getElementById('signedInActions');
+  if(signedOut)signedOut.hidden=!!user;
+  if(signedIn)signedIn.hidden=!user;
  }
  try{
   if(!window.firebase)throw new Error('Firebase-SDK konnte nicht geladen werden. Bitte Internetverbindung oder Inhaltsblocker prüfen.');
@@ -506,12 +507,17 @@ document.getElementById('experimentStart').value=isoToday();
    if(result && result.user)status('Google-Anmeldung erfolgreich. Willkommen '+(result.user.displayName||result.user.email||'bei BALANCE')+'.');
   }).catch(e=>status('Google-Anmeldung fehlgeschlagen ('+(e.code||'Fehler')+'): '+e.message));
  }catch(e){status('Firebase konnte nicht gestartet werden: '+e.message);}
+ let signInPending=false;
  window.balanceGoogleSignIn=async function(){
   if(!auth){status('Firebase ist noch nicht bereit. Bitte Seite neu laden.');return;}
+  if(signInPending)return;
+  signInPending=true;
+  const btn=document.getElementById('googleSignInBtn');
+  if(btn){btn.disabled=true;btn.textContent='Weiterleitung zu Google …';}
   try{const provider=new firebase.auth.GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account'});status('Du wirst jetzt sicher zu Google weitergeleitet. Nach der Anmeldung kehrst du automatisch zu BALANCE zurück.');await auth.signInWithRedirect(provider);}
-  catch(e){status('Google-Anmeldung konnte nicht gestartet werden ('+(e.code||'Fehler')+'): '+e.message);}
+  catch(e){signInPending=false;if(btn){btn.disabled=false;btn.textContent='Mit Google anmelden';}status('Google-Anmeldung konnte nicht gestartet werden ('+(e.code||'Fehler')+'): '+e.message);}
  };
- window.balanceGoogleSignOut=async function(){try{await auth.signOut();}catch(e){status('Abmeldung fehlgeschlagen: '+e.message);}};
+ window.balanceGoogleSignOut=async function(){try{await auth.signOut();status('Du bist abgemeldet. Deine Daten bleiben auf diesem Gerät erhalten.');}catch(e){status('Abmeldung fehlgeschlagen: '+e.message);}};
  window.balanceUploadCloud=async function(){if(!user)return;try{status('Daten werden in deine persönliche Cloud-Sicherung übertragen …');const payload=JSON.parse(JSON.stringify(data));await db.collection('users').doc(user.uid).set({appData:payload,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),schemaVersion:12},{merge:true});status('Cloud-Sicherung erfolgreich. Letzter Upload: '+new Date().toLocaleString('de-DE'));}catch(e){status('Cloud-Sicherung fehlgeschlagen: '+e.message+' Prüfe die Firestore-Sicherheitsregeln.');}};
  window.balanceDownloadCloud=async function(){if(!user)return;if(!confirm('Cloud-Daten laden und die aktuell geöffneten BALANCE-Daten auf diesem Gerät ersetzen? Für Sicherheit vorher ggf. unter „Daten sichern“ exportieren.'))return;try{status('Cloud-Daten werden geladen …');const snap=await db.collection('users').doc(user.uid).get();if(!snap.exists||!snap.data().appData){status('Für dieses Konto gibt es noch keine Cloud-Sicherung. Lade zuerst lokale Daten hoch.');return;}data=snap.data().appData;localStorage.setItem('balanceApp',JSON.stringify(data));localStorage.setItem('balanceApp_v10',JSON.stringify(data));if(typeof writeDurableSnapshot==='function')await writeDurableSnapshot(data);if(typeof loadProfile==='function')loadProfile();if(typeof renderAll==='function')renderAll();if(typeof renderAdaptive==='function')renderAdaptive();if(typeof generateInsights==='function')generateInsights();if(typeof renderExperiments==='function')renderExperiments();if(typeof renderShopping==='function')renderShopping();if(typeof renderProgressCharts==='function')renderProgressCharts();status('Cloud-Daten wurden auf dieses Gerät geladen.');}catch(e){status('Cloud-Daten konnten nicht geladen werden: '+e.message);}};
  const oldSave=window.save;
