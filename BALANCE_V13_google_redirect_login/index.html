@@ -514,8 +514,20 @@ document.getElementById('experimentStart').value=isoToday();
   signInPending=true;
   const btn=document.getElementById('googleSignInBtn');
   if(btn){btn.disabled=true;btn.textContent='Weiterleitung zu Google …';}
-  try{const provider=new firebase.auth.GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account'});status('Du wirst jetzt sicher zu Google weitergeleitet. Nach der Anmeldung kehrst du automatisch zu BALANCE zurück.');await auth.signInWithPopup(provider);}
-  catch(e){signInPending=false;if(btn){btn.disabled=false;btn.textContent='Mit Google anmelden';}status('Google-Anmeldung konnte nicht gestartet werden ('+(e.code||'Fehler')+'): '+e.message);}
+  try{
+   const provider=new firebase.auth.GoogleAuthProvider();
+   provider.setCustomParameters({prompt:'select_account'});
+   status('Google-Anmeldung läuft …');
+   const result=await auth.signInWithPopup(provider);
+   if(!result || !result.user)throw new Error('Google hat kein Benutzerkonto zurückgegeben.');
+   user=result.user;
+   controls();
+   status('Angemeldet als '+(user.email||user.displayName||'Google-Konto')+'. Deine lokalen Daten bleiben erhalten. Wähle Laden oder Hochladen.');
+  }catch(e){
+   signInPending=false;
+   if(btn){btn.disabled=false;btn.textContent='Mit Google anmelden';}
+   status('Google-Anmeldung fehlgeschlagen ('+(e.code||'Fehler')+'): '+(e.message||String(e)));
+  }
  };
  window.balanceGoogleSignOut=async function(){try{await auth.signOut();status('Du bist abgemeldet. Deine Daten bleiben auf diesem Gerät erhalten.');}catch(e){status('Abmeldung fehlgeschlagen: '+e.message);}};
  window.balanceUploadCloud=async function(){if(!user)return;try{status('Daten werden in deine persönliche Cloud-Sicherung übertragen …');const payload=JSON.parse(JSON.stringify(data));await db.collection('users').doc(user.uid).set({appData:payload,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),schemaVersion:12},{merge:true});status('Cloud-Sicherung erfolgreich. Letzter Upload: '+new Date().toLocaleString('de-DE'));}catch(e){status('Cloud-Sicherung fehlgeschlagen: '+e.message+' Prüfe die Firestore-Sicherheitsregeln.');}};
