@@ -500,14 +500,12 @@ document.getElementById('experimentStart').value=isoToday();
   if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
   auth=firebase.auth();db=firebase.firestore();
   auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(e=>status('Anmeldespeicherung: '+e.message));
+  // Popup-Anmeldung vermeidet Probleme mit domainübergreifenden Redirect-Speichern.
   auth.onAuthStateChanged(u=>{
    user=u;controls();
    if(u)status('Angemeldet als '+(u.email||u.displayName||'Google-Konto')+'. Deine lokalen Daten bleiben erhalten. Wähle Laden oder Hochladen.');
    else status('Nicht angemeldet. Deine Daten werden lokal auf diesem Gerät gespeichert.');
-  });
-  auth.getRedirectResult().then(result=>{
-   if(result && result.user)status('Google-Anmeldung erfolgreich. Willkommen '+(result.user.displayName||result.user.email||'bei BALANCE')+'.');
-  }).catch(e=>status('Google-Anmeldung fehlgeschlagen ('+(e.code||'Fehler')+'): '+e.message));
+  },e=>status('Anmeldestatus konnte nicht geprüft werden ('+(e.code||'Fehler')+'): '+e.message));
  }catch(e){status('Firebase konnte nicht gestartet werden: '+e.message);}
  let signInPending=false;
  window.balanceGoogleSignIn=async function(){
@@ -516,7 +514,7 @@ document.getElementById('experimentStart').value=isoToday();
   signInPending=true;
   const btn=document.getElementById('googleSignInBtn');
   if(btn){btn.disabled=true;btn.textContent='Weiterleitung zu Google …';}
-  try{const provider=new firebase.auth.GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account'});status('Du wirst jetzt sicher zu Google weitergeleitet. Nach der Anmeldung kehrst du automatisch zu BALANCE zurück.');await auth.signInWithRedirect(provider);}
+  try{const provider=new firebase.auth.GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account'});status('Du wirst jetzt sicher zu Google weitergeleitet. Nach der Anmeldung kehrst du automatisch zu BALANCE zurück.');await auth.signInWithPopup(provider);}
   catch(e){signInPending=false;if(btn){btn.disabled=false;btn.textContent='Mit Google anmelden';}status('Google-Anmeldung konnte nicht gestartet werden ('+(e.code||'Fehler')+'): '+e.message);}
  };
  window.balanceGoogleSignOut=async function(){try{await auth.signOut();status('Du bist abgemeldet. Deine Daten bleiben auf diesem Gerät erhalten.');}catch(e){status('Abmeldung fehlgeschlagen: '+e.message);}};
