@@ -186,16 +186,6 @@ p,.muted{color:var(--muted)}
    </div>
    <div id="scaleImportHistory" class="small" style="margin-top:14px"></div>
   </div></div>
-  <div class="span12"><div class="card">
-   <div class="eyebrow">Optional · Bluetooth LE</div>
-   <h2>Direkte Waagenverbindung testen</h2>
-   <h1>Deine Körperanalysewaage verbinden</h1>
-   <p>Dieser Test sucht nach Bluetooth-Geräten in deiner Nähe und prüft, welche standardisierten Waagen-Dienste sie anbieten. Die Verbindung funktioniert in Chrome oder Edge über HTTPS.</p>
-   <div class="actions" style="margin:14px 0"><button class="btn primary" id="scaleScanBtn" type="button" onclick="balanceScanScale()">Waage über Bluetooth suchen</button><button class="btn" type="button" onclick="balanceDisconnectScale()">Trennen</button></div>
-   <p id="scaleStatus" role="status" aria-live="polite">Noch nicht verbunden.</p>
-   <div id="scaleDetails" class="small" style="margin-top:12px;white-space:pre-wrap"></div>
-   <p class="small" style="margin-top:14px">Hinweis: Windows kann Bluetooth-Geräte finden, ohne dass eine Webseite deren Messwerte lesen darf. Wir prüfen zuerst die verfügbaren Dienste. Es werden noch keine Werte automatisch in deinen Gewichtsverlauf geschrieben.</p>
-  </div></div>
  </div>
 </section>
 <footer>BALANCE V10 speichert Eingaben lokal in diesem Browser und spiegelt sie zusätzlich in einer lokalen IndexedDB-Sicherung. Es gibt noch keine geräteübergreifende Cloud-Synchronisierung. Keine automatische medizinische Bewertung, keine Medikamentenempfehlungen und keine verifizierten Live-Ladenpreise. Bei Krankheit oder medizinischen Einschränkungen haben medizinische Empfehlungen Vorrang.</footer>
@@ -513,6 +503,8 @@ document.getElementById('experimentStart').value=isoToday();
 
 </script>
 
+<script src="./body-recomp.js"></script>
+
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -561,13 +553,6 @@ document.getElementById('experimentStart').value=isoToday();
    status('Google-Anmeldung fehlgeschlagen ('+(e.code||'Fehler')+'): '+(e.message||String(e)));
   }
  };
- let balanceScaleDevice=null;
-window.balanceDisconnectScale=function(){
- try{if(balanceScaleDevice&&balanceScaleDevice.gatt&&balanceScaleDevice.gatt.connected)balanceScaleDevice.gatt.disconnect();}catch(e){}
- balanceScaleDevice=null;
- const st=document.getElementById('scaleStatus');if(st)st.textContent='Verbindung getrennt.';
- const d=document.getElementById('scaleDetails');if(d)d.textContent='';
-};
 
 // HF Fitness report import: OCR preview, manual correction, explicit confirmation.
 const scaleMetricDefs=[
@@ -656,40 +641,6 @@ function clearScaleReport(){
 }
 renderScaleImportHistory();
 
-window.balanceScanScale=async function(){
- const btn=document.getElementById('scaleScanBtn'),st=document.getElementById('scaleStatus'),out=document.getElementById('scaleDetails');
- if(!navigator.bluetooth){st.textContent='Web Bluetooth ist in diesem Browser nicht verfügbar. Bitte Chrome oder Edge unter Windows verwenden und die App über https:// öffnen.';return;}
- btn.disabled=true;st.textContent='Bluetooth-Geräte werden gesucht …';out.textContent='';
- try{
-  const device=await navigator.bluetooth.requestDevice({
-   acceptAllDevices:true,
-   optionalServices:['weight_scale','body_composition','device_information','battery_service']
-  });
-  balanceScaleDevice=device;
-  device.addEventListener('gattserverdisconnected',()=>{st.textContent='Bluetooth-Verbindung zur Waage wurde getrennt.';});
-  st.textContent='Gerät gefunden: '+(device.name||'Name nicht übertragen')+'. Verbinde …';
-  const server=await device.gatt.connect();
-  const services=await server.getPrimaryServices();
-  const rows=[];
-  for(const service of services){
-   rows.push('Dienst: '+service.uuid);
-   try{
-    const chars=await service.getCharacteristics();
-    for(const ch of chars){
-     let props=Object.entries(ch.properties).filter(([k,v])=>v).map(([k])=>k).join(', ');
-     rows.push('  Merkmal: '+ch.uuid+' ('+(props||'keine lesbaren Eigenschaften')+')');
-     if(ch.uuid.toLowerCase().endsWith('2a9d')&&ch.properties.read){
-      try{const value=await ch.readValue();rows.push('  Gewichtsdaten (Rohdaten): '+Array.from(new Uint8Array(value.buffer,value.byteOffset,value.byteLength)).join(' '));}catch(e){rows.push('  Gewichtsdaten konnten nicht gelesen werden: '+e.message);}
-     }
-    }
-   }catch(e){rows.push('  Merkmale nicht lesbar: '+e.message);}
-  }
-  out.textContent=rows.length?rows.join('\n'):'Verbindung hergestellt, aber keine freigegebenen Standarddienste gefunden. Die Waage verwendet möglicherweise ein herstellerspezifisches Bluetooth-Protokoll.';
-  st.textContent='Verbunden mit '+(device.name||'Bluetooth-Gerät')+'. Dienstprüfung abgeschlossen.';
- }catch(e){
-  st.textContent='Bluetooth-Test fehlgeschlagen ('+(e.name||'Fehler')+'): '+(e.message||String(e));
- }finally{btn.disabled=false;}
-};
 window.balanceGoogleSignOut=async function(){try{await auth.signOut();status('Du bist abgemeldet. Deine Daten bleiben auf diesem Gerät erhalten.');}catch(e){status('Abmeldung fehlgeschlagen: '+e.message);}};
  window.balanceUploadCloud=async function(){if(!user)return;try{status('Daten werden in deine persönliche Cloud-Sicherung übertragen …');const payload=JSON.parse(JSON.stringify(data));await db.collection('users').doc(user.uid).set({appData:payload,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),schemaVersion:12},{merge:true});status('Cloud-Sicherung erfolgreich. Letzter Upload: '+new Date().toLocaleString('de-DE'));}catch(e){status('Cloud-Sicherung fehlgeschlagen: '+e.message+' Prüfe die Firestore-Sicherheitsregeln.');}};
  window.balanceDownloadCloud=async function(){if(!user)return;if(!confirm('Cloud-Daten laden und die aktuell geöffneten BALANCE-Daten auf diesem Gerät ersetzen? Für Sicherheit vorher ggf. unter „Daten sichern“ exportieren.'))return;try{status('Cloud-Daten werden geladen …');const snap=await db.collection('users').doc(user.uid).get();if(!snap.exists||!snap.data().appData){status('Für dieses Konto gibt es noch keine Cloud-Sicherung. Lade zuerst lokale Daten hoch.');return;}data=snap.data().appData;localStorage.setItem('balanceApp',JSON.stringify(data));localStorage.setItem('balanceApp_v10',JSON.stringify(data));if(typeof writeDurableSnapshot==='function')await writeDurableSnapshot(data);if(typeof loadProfile==='function')loadProfile();if(typeof renderAll==='function')renderAll();if(typeof renderAdaptive==='function')renderAdaptive();if(typeof generateInsights==='function')generateInsights();if(typeof renderExperiments==='function')renderExperiments();if(typeof renderShopping==='function')renderShopping();if(typeof renderProgressCharts==='function')renderProgressCharts();status('Cloud-Daten wurden auf dieses Gerät geladen.');}catch(e){status('Cloud-Daten konnten nicht geladen werden: '+e.message);}};
