@@ -642,11 +642,8 @@ function clearScaleReport(){
 renderScaleImportHistory();
 
 window.balanceGoogleSignOut=async function(){try{await auth.signOut();status('Du bist abgemeldet. Deine Daten bleiben auf diesem Gerät erhalten.');}catch(e){status('Abmeldung fehlgeschlagen: '+e.message);}};
- window.balanceUploadCloud=async function(){if(!user)return;try{status('Daten werden in deine persönliche Cloud-Sicherung übertragen …');const payload=JSON.parse(JSON.stringify(data));await db.collection('users').doc(user.uid).set({appData:payload,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),schemaVersion:12},{merge:true});status('Cloud-Sicherung erfolgreich. Letzter Upload: '+new Date().toLocaleString('de-DE'));}catch(e){status('Cloud-Sicherung fehlgeschlagen: '+e.message+' Prüfe die Firestore-Sicherheitsregeln.');}};
- window.balanceDownloadCloud=async function(){if(!user)return;if(!confirm('Cloud-Daten laden und die aktuell geöffneten BALANCE-Daten auf diesem Gerät ersetzen? Für Sicherheit vorher ggf. unter „Daten sichern“ exportieren.'))return;try{status('Cloud-Daten werden geladen …');const snap=await db.collection('users').doc(user.uid).get();if(!snap.exists||!snap.data().appData){status('Für dieses Konto gibt es noch keine Cloud-Sicherung. Lade zuerst lokale Daten hoch.');return;}data=snap.data().appData;localStorage.setItem('balanceApp',JSON.stringify(data));localStorage.setItem('balanceApp_v10',JSON.stringify(data));if(typeof writeDurableSnapshot==='function')await writeDurableSnapshot(data);if(typeof loadProfile==='function')loadProfile();if(typeof renderAll==='function')renderAll();if(typeof renderAdaptive==='function')renderAdaptive();if(typeof generateInsights==='function')generateInsights();if(typeof renderExperiments==='function')renderExperiments();if(typeof renderShopping==='function')renderShopping();if(typeof renderProgressCharts==='function')renderProgressCharts();status('Cloud-Daten wurden auf dieses Gerät geladen.');}catch(e){status('Cloud-Daten konnten nicht geladen werden: '+e.message);}};
- const oldSave=window.save;
- if(typeof oldSave==='function'){window.save=function(){oldSave.apply(this,arguments);if(user){clearTimeout(syncTimer);syncTimer=setTimeout(()=>window.balanceUploadCloud(),1800);}};}
 })();
 </script>
 
+<script src="./firestore-scalable-storage.js"></script>
 </body></html>
