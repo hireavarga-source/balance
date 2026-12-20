@@ -169,7 +169,26 @@ p,.muted{color:var(--muted)}
 <section id="scale" class="panel">
  <div class="grid">
   <div class="span12"><div class="card">
-   <div class="eyebrow">Geräteverbindung · Bluetooth LE</div>
+   <div class="eyebrow">HF Fitness · Messwerte importieren</div>
+   <h1>Körperanalyse übernehmen</h1>
+   <p>Lade den Ergebnisbericht als Screenshot oder Bild hoch. BALANCE liest die Werte lokal im Browser aus. Prüfe anschließend Datum und Messwerte und bestätige den Import.</p>
+   <input id="scaleReportImage" type="file" accept="image/*" hidden>
+   <div class="actions"><button class="btn primary" type="button" onclick="document.getElementById('scaleReportImage').click()">HF-Fitness-Bericht hochladen</button><button class="btn" type="button" id="scaleOcrBtn" onclick="recognizeScaleReport()" disabled>Werte erkennen</button></div>
+   <img id="scaleReportPreview" class="shift-preview" alt="Vorschau des HF-Fitness-Berichts" hidden>
+   <p id="scaleOcrStatus" class="ocr-status" role="status" aria-live="polite">Noch kein Bericht ausgewählt.</p>
+   <div id="scaleOcrProgressWrap" class="ocr-progress" hidden><i id="scaleOcrProgressBar"></i></div>
+   <div id="scaleReview" hidden>
+    <div class="notice" style="margin-top:14px">Bitte kontrolliere die erkannten Angaben. Nur die unten bestätigten Werte werden gespeichert.</div>
+    <div class="row"><div><label for="scaleMeasureDate">Messdatum</label><input id="scaleMeasureDate" type="date"></div><div><label for="scaleMeasureTime">Uhrzeit</label><input id="scaleMeasureTime" type="time"></div></div>
+    <div id="scaleMetricFields" class="grid" style="margin-top:12px"></div>
+    <label for="scaleOcrText">Erkannter Text (zur Kontrolle)</label><textarea id="scaleOcrText" rows="5"></textarea>
+    <div class="actions"><button class="btn primary" type="button" onclick="saveScaleReport()">Messwerte in BALANCE speichern</button><button class="btn" type="button" onclick="clearScaleReport()">Verwerfen</button></div>
+   </div>
+   <div id="scaleImportHistory" class="small" style="margin-top:14px"></div>
+  </div></div>
+  <div class="span12"><div class="card">
+   <div class="eyebrow">Optional · Bluetooth LE</div>
+   <h2>Direkte Waagenverbindung testen</h2>
    <h1>Deine Körperanalysewaage verbinden</h1>
    <p>Dieser Test sucht nach Bluetooth-Geräten in deiner Nähe und prüft, welche standardisierten Waagen-Dienste sie anbieten. Die Verbindung funktioniert in Chrome oder Edge über HTTPS.</p>
    <div class="actions" style="margin:14px 0"><button class="btn primary" id="scaleScanBtn" type="button" onclick="balanceScanScale()">Waage über Bluetooth suchen</button><button class="btn" type="button" onclick="balanceDisconnectScale()">Trennen</button></div>
@@ -549,6 +568,94 @@ window.balanceDisconnectScale=function(){
  const st=document.getElementById('scaleStatus');if(st)st.textContent='Verbindung getrennt.';
  const d=document.getElementById('scaleDetails');if(d)d.textContent='';
 };
+
+// HF Fitness report import: OCR preview, manual correction, explicit confirmation.
+const scaleMetricDefs=[
+ ['weight','Gewicht','kg'],['bmi','BMI',''],['bodyFatRate','Körperfett','%'],['fatMass','Körperfettmasse','kg'],
+ ['fatFreeWeight','Gewicht ohne Fett','kg'],['visceralFat','Viszerales Fett',''],['muscleRate','Muskelanteil','%'],
+ ['muscleMass','Muskelgewicht','kg'],['bmr','Grundumsatz','kcal'],['bodyAge','Körperalter','Jahre'],
+ ['proteinRate','Proteinrate','%'],['boneMass','Knochenmasse','kg'],['waterRate','Flüssigkeitsanteil','%'],
+ ['healthIndex','Gesundheitsindex','Punkte']
+];
+let selectedScaleReport=null;
+const scaleImageInput=document.getElementById('scaleReportImage');
+scaleImageInput.addEventListener('change',()=>{
+ const f=scaleImageInput.files&&scaleImageInput.files[0];if(!f)return;
+ selectedScaleReport=f;
+ const preview=document.getElementById('scaleReportPreview');preview.src=URL.createObjectURL(f);preview.hidden=false;
+ document.getElementById('scaleOcrBtn').disabled=false;
+ document.getElementById('scaleReview').hidden=true;
+ document.getElementById('scaleOcrStatus').textContent='Bild ausgewählt. Starte die Texterkennung.';
+});
+function parseScaleNumber(v){const m=String(v??'').replace(/,/g,'.').match(/-?\d+(?:\.\d+)?/);return m?m[0]:'';}
+function parseScaleReport(text){
+ const t=text.replace(/\u00a0/g,' ').replace(/：/g,':'),all=t.split(/\r?\n/).join(' ').replace(/\s+/g,' ');
+ const patterns={
+  weight:/Gewicht\s*\(?\s*kg\s*\)?\s*(?:Fett\s*)?([0-9]+[.,]?[0-9]*)/i,
+  bmi:/BMI\s*(?:Fett\s*)?([0-9]+[.,]?[0-9]*)/i,
+  bodyFatRate:/Körperfett(?:rate)?\s*\(?\s*%\s*\)?\s*(?:Höher\s*)?([0-9]+[.,]?[0-9]*)/i,
+  fatFreeWeight:/Gewicht\s*ohne\s*Fett\s*\(?\s*kg\s*\)?\s*([0-9]+[.,]?[0-9]*)/i,
+  fatMass:/Körperfett\s*\(?\s*kg\s*\)?\s*(?:Höher\s*)?([0-9]+[.,]?[0-9]*)/i,
+  visceralFat:/Viszerales\s*Fett\s*(?:Achtung\s*)?([0-9]+[.,]?[0-9]*)/i,
+  muscleRate:/Muskeln\s*\(?\s*%\s*\)?\s*(?:Fit\s*)?([0-9]+[.,]?[0-9]*)/i,
+  muscleMass:/Muskelgewicht\s*\(?\s*kg\s*\)?\s*(?:Fit\s*)?([0-9]+[.,]?[0-9]*)/i,
+  bmr:/BMR\s*\(?\s*Kcal\s*\)?\s*(?:Gering\s*)?([0-9]+[.,]?[0-9]*)/i,
+  bodyAge:/Körperalter\s*(?:Alt\s*)?([0-9]+[.,]?[0-9]*)/i,
+  proteinRate:/Proteinrate\s*\(?\s*%\s*\)?\s*(?:Ungenügend\s*)?([0-9]+[.,]?[0-9]*)/i,
+  boneMass:/Knochenmasse\s*\(?\s*kg\s*\)?\s*(?:Ungenügend\s*)?([0-9]+[.,]?[0-9]*)/i,
+  waterRate:/Flüssigkeitsanteil\s*\(?\s*%\s*\)?\s*(?:Ungenügend\s*)?([0-9]+[.,]?[0-9]*)/i,
+  healthIndex:/Gesundheitsindex\s*([0-9]+[.,]?[0-9]*)\s*Punktestand/i
+ };
+ const values={};for(const [key,re] of Object.entries(patterns)){const m=all.match(re);if(m)values[key]=parseScaleNumber(m[1]);}
+ const date=t.match(/(20\d{2})[-/.](\d{1,2})[-/.](\d{1,2})\s+(\d{1,2}):(\d{2})/);
+ return {values,date:date?{date:date[1]+'-'+date[2].padStart(2,'0')+'-'+date[3].padStart(2,'0'),time:date[4].padStart(2,'0')+':'+date[5]}:null};
+}
+function renderScaleMetricFields(values={}){
+ document.getElementById('scaleMetricFields').innerHTML=scaleMetricDefs.map(([key,label,unit])=>'<div class="span6"><label for="scaleMetric_'+key+'">'+label+(unit?' ('+unit+')':'')+'</label><input id="scaleMetric_'+key+'" type="number" step="any" inputmode="decimal" placeholder="Nicht erkannt" value="'+(values[key]||'')+'"></div>').join('');
+}
+async function recognizeScaleReport(){
+ const file=selectedScaleReport;if(!file)return;
+ const status=document.getElementById('scaleOcrStatus'),wrap=document.getElementById('scaleOcrProgressWrap'),bar=document.getElementById('scaleOcrProgressBar'),btn=document.getElementById('scaleOcrBtn');
+ if(!window.Tesseract){status.textContent='OCR-Bibliothek nicht geladen. Bitte Internetverbindung prüfen und neu laden.';return;}
+ btn.disabled=true;wrap.hidden=false;bar.style.width='0%';status.textContent='Bericht wird gelesen …';
+ try{
+  const result=await Tesseract.recognize(file,'deu+eng',{logger:m=>{if(m.status)status.textContent=m.status==='recognizing text'?'Messwerte werden erkannt …':'Texterkennung: '+m.status;if(m.progress!==undefined)bar.style.width=Math.round(m.progress*100)+'%'}});
+  const raw=(result.data.text||'').trim(),parsed=parseScaleReport(raw);
+  document.getElementById('scaleOcrText').value=raw;renderScaleMetricFields(parsed.values);
+  document.getElementById('scaleMeasureDate').value=parsed.date?.date||localISODate();
+  document.getElementById('scaleMeasureTime').value=parsed.date?.time||'';
+  document.getElementById('scaleReview').hidden=false;
+  status.textContent='Erkennung abgeschlossen: '+Object.values(parsed.values).filter(Boolean).length+' von '+scaleMetricDefs.length+' Feldern erkannt. Bitte alles kontrollieren.';
+ }catch(e){status.textContent='Texterkennung fehlgeschlagen: '+e.message;}
+ finally{btn.disabled=false;}
+}
+function saveScaleReport(){
+ const date=document.getElementById('scaleMeasureDate').value;if(!date){alert('Bitte Messdatum angeben.');return;}
+ const metrics={};scaleMetricDefs.forEach(([key])=>{const v=document.getElementById('scaleMetric_'+key).value;if(v!==''&&Number.isFinite(Number(v)))metrics[key]=Number(v);});
+ if(!Number.isFinite(metrics.weight)||metrics.weight<=0){alert('Bitte mindestens ein gültiges Gewicht eintragen.');return;}
+ data.bodyCompositionHistory=data.bodyCompositionHistory||[];
+ const entry={date,time:document.getElementById('scaleMeasureTime').value||'',source:'HF Fitness',...metrics,importedAt:new Date().toISOString()};
+ data.bodyCompositionHistory=data.bodyCompositionHistory.filter(x=>!(x.date===date&&x.source==='HF Fitness'));
+ data.bodyCompositionHistory.push(entry);data.bodyCompositionHistory.sort((a,b)=>a.date.localeCompare(b.date));
+ data.history=data.history||[];const existing=data.history.findIndex(x=>x.date===date);
+ const weightEntry={date,weight:metrics.weight,source:'HF Fitness'};
+ if(existing>=0)data.history[existing]={...data.history[existing],...weightEntry};else data.history.push(weightEntry);
+ data.history.sort((a,b)=>a.date.localeCompare(b.date));data.weight=metrics.weight;
+ save();renderAll();renderProgressCharts();renderScaleImportHistory();
+ document.getElementById('scaleOcrStatus').textContent='HF-Fitness-Messung vom '+date+' wurde gespeichert.';
+ document.getElementById('scaleReview').hidden=true;
+}
+function renderScaleImportHistory(){
+ const root=document.getElementById('scaleImportHistory');if(!root)return;
+ const entries=(data.bodyCompositionHistory||[]).slice().sort((a,b)=>b.date.localeCompare(a.date));
+ root.innerHTML=entries.length?'<b>Gespeicherte Körperanalysen</b>'+entries.slice(0,5).map(x=>'<div class="item">'+x.date+' · '+x.weight+' kg'+(x.bodyFatRate!==undefined?' · '+x.bodyFatRate+' % Körperfett':'')+'</div>').join(''):'Noch keine HF-Fitness-Berichte importiert.';
+}
+function clearScaleReport(){
+ selectedScaleReport=null;scaleImageInput.value='';document.getElementById('scaleReportPreview').hidden=true;
+ document.getElementById('scaleReview').hidden=true;document.getElementById('scaleOcrStatus').textContent='Import verworfen.';
+}
+renderScaleImportHistory();
+
 window.balanceScanScale=async function(){
  const btn=document.getElementById('scaleScanBtn'),st=document.getElementById('scaleStatus'),out=document.getElementById('scaleDetails');
  if(!navigator.bluetooth){st.textContent='Web Bluetooth ist in diesem Browser nicht verfügbar. Bitte Chrome oder Edge unter Windows verwenden und die App über https:// öffnen.';return;}
