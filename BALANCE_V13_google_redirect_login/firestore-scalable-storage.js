@@ -18,12 +18,12 @@
   const chunks=[];let current=kind==='array'?[]:{},index=0;
   const makeDoc=entries=>({id:'r_'+safeId(rootKey)+'_'+index++,rootKey,kind,entries});
   for(const [key,val] of pairs){
-   const candidate=kind==='array'?[...current,val]:{...current,[key]:val};
+   const candidate=kind==='array'?[...current,[key,val]]:{...current,[key]:val};
    const test=makeDoc(candidate);
    if(jsonBytes(test)>MAX_DOC_BYTES){
     const count=kind==='array'?current.length:Object.keys(current).length;
     if(!count)throw new Error('Ein einzelner Datensatz unter „'+rootKey+'“ ist zu groß für Firestore.');
-    chunks.push(makeDoc(current));current=kind==='array'?[val]:{[key]:val};
+    chunks.push(makeDoc(current));current=kind==='array'?[[key,val]]:{[key]:val};
     if(jsonBytes(makeDoc(current))>MAX_DOC_BYTES)throw new Error('Ein einzelner Datensatz unter „'+rootKey+'“ überschreitet das sichere Dokumentlimit.');
    }else current=candidate;
   }
@@ -91,8 +91,8 @@
      if(d.kind==='scalar')restored[d.rootKey]=d.value;
      else if(d.kind==='array'){
       restored[d.rootKey]=restored[d.rootKey]||[];
-      const start=Number(doc.id.substring(doc.id.lastIndexOf('_')+1))*100000;
-      d.entries.forEach((v,i)=>restored[d.rootKey][start+i]=v);
+      
+      d.entries.forEach(([key,v])=>restored[d.rootKey][Number(key)]=v);
      }else restored[d.rootKey]={...(restored[d.rootKey]||{}),...(d.entries||{})};
     });
     Object.keys(restored).forEach(k=>{if(Array.isArray(restored[k]))restored[k]=restored[k].filter((v)=>v!==undefined)});
