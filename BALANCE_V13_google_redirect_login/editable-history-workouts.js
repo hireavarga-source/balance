@@ -13,8 +13,8 @@ function initCheckinEditor(){
  $('loadPastCheckin').addEventListener('click',loadCheckinForDate);
 }
 function loadCheckinForDate(){
- const date=getDate(),history=(window.data.checkinHistory||[]);
- const entry=history.find(x=>x.date===date)||(window.data.checkin&&window.data.checkin.date===date?window.data.checkin:null);
+ const date=getDate(),history=(window.balanceData().checkinHistory||[]);
+ const entry=history.find(x=>x.date===date)||(window.balanceData().checkin&&window.balanceData().checkin.date===date?window.balanceData().checkin:null);
  const defaults={energy:6,sleep:7,hunger:5,workload:'medium',health:'well',cycle:'',notes:''};
  const c=Object.assign({},defaults,entry||{});
  ['energy','sleep','hunger','workload','health','cycle','notes'].forEach(k=>{if($(k))$(k).value=c[k]??''});
@@ -23,12 +23,12 @@ function loadCheckinForDate(){
 function savePastCheckin(){
  const date=getDate();
  const c={energy:+$('energy').value,sleep:+$('sleep').value,hunger:+$('hunger').value,workload:$('workload').value,health:$('health').value,cycle:$('cycle').value,notes:$('notes').value,date,updatedAt:new Date().toISOString()};
- window.data.checkinHistory=window.data.checkinHistory||[];
- window.data.checkinHistory=window.data.checkinHistory.filter(x=>x.date!==date);
- window.data.checkinHistory.push(c);window.data.checkinHistory.sort((a,b)=>a.date.localeCompare(b.date));window.data.checkinHistory=window.data.checkinHistory.slice(-365);
- if(date===today())window.data.checkin=Object.assign({},c);
- window.data.progressHistory=window.data.progressHistory||{};
- window.data.progressHistory[date]=Object.assign({},window.data.progressHistory[date]||{},{date,checkin:Object.assign({},c),updatedAt:new Date().toISOString()});
+ window.balanceData().checkinHistory=window.balanceData().checkinHistory||[];
+ window.balanceData().checkinHistory=window.balanceData().checkinHistory.filter(x=>x.date!==date);
+ window.balanceData().checkinHistory.push(c);window.balanceData().checkinHistory.sort((a,b)=>a.date.localeCompare(b.date));window.balanceData().checkinHistory=window.balanceData().checkinHistory.slice(-365);
+ if(date===today())window.balanceData().checkin=Object.assign({},c);
+ window.balanceData().progressHistory=window.balanceData().progressHistory||{};
+ window.balanceData().progressHistory[date]=Object.assign({},window.balanceData().progressHistory[date]||{},{date,checkin:Object.assign({},c),updatedAt:new Date().toISOString()});
  if(typeof window.save==='function')window.save();
  const msg=c.health==='ill'||c.health==='symptoms'?'Bei Krankheit oder Beschwerden Erholung priorisieren.':c.energy<=3||c.workload==='high'?'Ein leichter Tag oder Erholung kann sinnvoll sein.':'Deine Angaben wurden im Verlauf aktualisiert.';
  if($('checkResult'))$('checkResult').innerHTML='<div class="success">Check-in für '+esc(date)+' gespeichert. '+msg+'</div>';
@@ -47,19 +47,19 @@ function saveWorkoutOverride(date){
  const title=$('workoutEditTitle').value.trim(),detail=$('workoutEditDetail').value.trim(),raw=$('workoutEditVideo').value.trim();
  if(!title||!detail){alert('Bitte Workout und Beschreibung ausfüllen.');return;}
  const videoId=parseVideo(raw);if(raw&&!videoId){alert('Bitte einen gültigen YouTube-Link oder eine Video-ID eingeben.');return;}
- window.data.workoutOverrides=window.data.workoutOverrides||{};
- window.data.workoutOverrides[date]={title,detail,videoId,videoTitle:title,updatedAt:new Date().toISOString()};
- window.save();window.renderToday(window.activeDayOffset||0);
+ window.balanceData().workoutOverrides=window.balanceData().workoutOverrides||{};
+ window.balanceData().workoutOverrides[date]={title,detail,videoId,videoTitle:title,updatedAt:new Date().toISOString()};
+ window.save();window.renderToday(window.balanceEditingDayOffset||0);
 }
 function clearWorkoutOverride(date){
- if(window.data.workoutOverrides)delete window.data.workoutOverrides[date];
+ if(window.balanceData().workoutOverrides)delete window.balanceData().workoutOverrides[date];
  window.save();window.renderToday(window.activeDayOffset||0);
 }
 function addWorkoutEditor(offset){
  const root=$('workout');if(!root)return;
  const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+offset);
  const date=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
- const existing=(window.data.workoutOverrides||{})[date];
+ const existing=(window.balanceData().workoutOverrides||{})[date];
  const title=existing?.title||root.querySelector('b')?.textContent||'Workout';
  const detail=existing?.detail||root.querySelector('p:nth-of-type(2)')?.textContent||'';
  const videoId=existing?.videoId||'';
@@ -69,12 +69,12 @@ function addWorkoutEditor(offset){
  $('resetWorkoutEdit').addEventListener('click',()=>clearWorkoutOverride(date));
 }
 function init(){
- if(!window.data)return;
+ if(!window.balanceData())return;
  initCheckinEditor();
  window.saveCheckin=savePastCheckin;
  const original=window.renderToday;
  if(typeof original==='function'&&!original.__editableWorkoutWrapped){
-  const wrapped=function(offset){original.apply(this,arguments);addWorkoutEditor(offset||0)};
+  const wrapped=function(offset){window.balanceEditingDayOffset=offset||0;original.apply(this,arguments);addWorkoutEditor(offset||0)};
   wrapped.__editableWorkoutWrapped=true;window.renderToday=wrapped;
   window.renderToday(0);
  }
