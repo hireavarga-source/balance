@@ -171,6 +171,43 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 @media(max-width:900px){header{margin-left:0;padding:16px 20px}main{margin-left:0;padding:18px 16px 80px}nav#tabs{position:sticky;top:0;bottom:auto;width:100%;height:auto;flex-direction:row;overflow-x:auto;padding:10px;background:#0e1812;border-right:0;border-bottom:1px solid #26382d;gap:6px}nav#tabs:before,nav#tabs:after{display:none}nav#tabs button{width:auto;min-width:max-content;padding:10px 12px}nav#tabs button:before{width:auto}.dashboard-top{grid-template-columns:1fr}.dashboard-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.score-card{flex-direction:column;align-items:flex-start;gap:14px}.score-ring{width:118px;height:118px;flex-basis:118px}.score-number{font-size:34px}.dashboard-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:16px}header .sub:last-child{display:none}}
 
+
+/* FINAL NAV FIX: keep the left navigation vertical at every viewport width */
+nav#tabs{
+  position:fixed!important;left:0!important;top:0!important;bottom:0!important;
+  width:248px!important;height:100vh!important;margin:0!important;
+  padding:26px 15px 20px!important;display:flex!important;flex-direction:column!important;
+  flex-wrap:nowrap!important;overflow-x:hidden!important;overflow-y:auto!important;
+  background:linear-gradient(180deg,#101b15 0%,#0c1410 100%)!important;
+  border-right:1px solid #26382d!important;border-bottom:0!important;
+}
+nav#tabs:before{display:block!important}
+nav#tabs:after{display:block!important}
+nav#tabs button{width:100%!important;min-width:0!important;text-align:left!important}
+header{margin-left:248px!important;padding-left:34px!important}
+main{margin-left:248px!important;padding-left:34px!important;padding-right:34px!important}
+@media(max-width:900px){
+  nav#tabs{width:208px!important;padding:20px 10px 16px!important}
+  nav#tabs:before{font-size:18px!important}
+  nav#tabs button{font-size:12px!important;padding:10px 9px!important}
+  header{margin-left:208px!important;padding:16px 18px!important}
+  main{margin-left:208px!important;padding:18px 18px 60px!important}
+  .dashboard-top{grid-template-columns:1fr!important}
+  .dashboard-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(max-width:620px){
+  nav#tabs{width:72px!important;padding:16px 7px!important;align-items:center!important}
+  nav#tabs:before{content:"B"!important;font-size:20px!important;padding:8px 0 14px!important}
+  nav#tabs:after{display:none!important}
+  nav#tabs button{width:54px!important;height:48px!important;min-width:54px!important;
+    justify-content:center!important;padding:8px 0!important;font-size:0!important;overflow:hidden!important}
+  nav#tabs button:before{width:auto!important;font-size:19px!important}
+  header{margin-left:72px!important;padding:14px 12px!important}
+  main{margin-left:72px!important;padding:14px 10px 50px!important}
+  .dashboard-kpis{grid-template-columns:1fr 1fr!important}
+  .score-card{flex-direction:column!important;align-items:flex-start!important}
+  .score-ring{width:112px!important;height:112px!important;flex-basis:112px!important}
+}
 </style>
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#263b32"><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}));}</script>
 </head>
