@@ -57,6 +57,9 @@
   const now=Date.now();
   if(!force&&now-lastUploadAt<30000)return;
   const payload=JSON.parse(JSON.stringify(window.data||data||{}));
+  const meaningful=Object.keys(payload.progressHistory||{}).length|| (payload.history||[]).length || (payload.checkinHistory||[]).length || Object.keys(payload.mealLog||{}).length || (payload.experiments||[]).length;
+  if(!meaningful){status('Upload blockiert: keine Verlaufsdaten vorhanden.');return;}
+  if(force&&!confirm('Lokale Daten als neue Cloud-Sicherung speichern? Vorherige Sicherungen bleiben erhalten.'))return;
   const serialized=JSON.stringify(payload),hash=hashPayload(serialized);
   if(!force&&hash===lastPayloadHash)return;
   status('Daten werden in mehrere kleine Cloud-Dokumente gespeichert …');
@@ -73,7 +76,7 @@
    await pointerRef.set({snapshotId,schemaVersion:13,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
    lastUploadAt=Date.now();lastPayloadHash=hash;localStorage.setItem('balanceCloudEnabled','1');
    status('Cloud-Sicherung aktualisiert · '+records.length+' Datensätze · '+new Date().toLocaleString('de-DE'));
-   if(oldId&&oldId!==snapshotId)removeSnapshot(uid,oldId).catch(()=>{});
+   // Retain previous snapshots for recovery; never delete automatically.
   }catch(e){status('Cloud-Sicherung fehlgeschlagen: '+(e.message||e)+' · Prüfe die Firestore-Sicherheitsregeln.');}
  }
  async function download(){
