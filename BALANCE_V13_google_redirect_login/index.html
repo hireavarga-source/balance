@@ -125,7 +125,7 @@ p,.muted{color:var(--muted)}
 <section id="shopping" class="panel"><div class="card"><div class="eyebrow">Wöchentlich einkaufen</div><h1>Einkaufsliste</h1><p>Diese Liste wird aus den aktuell geplanten Wochenmahlzeiten erstellt. Mengen sind Planungswerte für eine Person und können angepasst werden.</p><div id="shoppingList"></div><div class="actions"><button class="btn" onclick="window.print()">Drucken</button><button class="btn" onclick="resetChecks()">Häkchen zurücksetzen</button></div></div></section>
 <section id="progress" class="panel"><div class="card"><div class="eyebrow">Deine Entwicklung</div><h1>Fortschritt dokumentieren</h1><div class="grid"><div class="span4"><label>Gewicht heute (kg)</label><input id="logWeight" type="number" step=".1"></div><div class="span4"><label>Datum</label><input id="logDate" type="date"></div><div class="span4" style="display:flex;align-items:end"><button class="btn primary" onclick="addWeight()">Eintrag speichern</button></div><div class="span12"><div id="weightHistory"></div></div></div>
 <div class="item"><div class="row" style="justify-content:space-between;align-items:center"><div><h2>Parameter im Zeitverlauf</h2><p>Vergleiche deine Entwicklung über mehrere Wochen. Es werden nur tatsächlich gespeicherte Messwerte angezeigt.</p></div><div style="min-width:145px"><label for="progressRange">Zeitraum</label><select id="progressRange" onchange="renderProgressCharts()"><option value="7">7 Tage</option><option value="30" selected>30 Tage</option><option value="90">90 Tage</option><option value="all">Gesamter Verlauf</option></select></div></div><div id="progressCharts" class="grid"></div></div>
-<div class="item"><h2>Dein Datenarchiv</h2><p>Deine Tagesdaten werden lokal im Browser gespeichert und zusätzlich in einer separaten IndexedDB-Sicherung gespiegelt. Exportiere regelmäßig eine Datei als externe Sicherung.</p><p id="storageStatus" class="notice" aria-live="polite">Speicherstatus wird geprüft …</p><div class="actions"><button class="btn" onclick="exportBalanceData()">Daten exportieren</button><label class="btn" for="importBalanceFile">Sicherung importieren</label><input id="importBalanceFile" type="file" accept="application/json,.json" hidden onchange="importBalanceData(event)"></div></div><div class="item"><h2>Verlauf der letzten Tage</h2><div id="progressTimeline"></div></div></div></section>
+<div class="item"><h2>Dein Datenarchiv</h2><p>Deine Tagesdaten werden lokal im Browser gespeichert und zusätzlich in einer separaten IndexedDB-Sicherung gespiegelt. Exportiere regelmäßig eine Datei als externe Sicherung.</p><p id="storageStatus" class="notice" aria-live="polite">Speicherstatus wird geprüft …</p><div class="actions"><button class="btn" onclick="exportBalanceData()">Daten exportieren</button><div><label for="importBalanceFile">Sicherung importieren (JSON)</label><input id="importBalanceFile" type="file" accept="application/json,.json" onchange="importBalanceData(event)"></div></div></div><div class="item"><h2>Verlauf der letzten Tage</h2><div id="progressTimeline"></div></div></div></section>
 
 <section id="adaptive" class="panel">
  <div class="card">
@@ -252,7 +252,35 @@ function recordProgressDay(){data.progressHistory=data.progressHistory||{};const
 function save(){try{recordProgressDay();const serialized=JSON.stringify(data);localStorage.setItem('balanceApp',serialized);localStorage.setItem('balanceApp_v10',serialized);document.getElementById('storageStatus')&&(document.getElementById('storageStatus').textContent='Lokal gespeichert · '+new Date().toLocaleTimeString());if(!hydrationComplete){updateProgressTimeline();return;}writeDurableSnapshot(data).then(()=>{storageReady=true;hydrationComplete=true;writeDurableSnapshot(data).catch(()=>{});const el=document.getElementById('storageStatus');if(el)el.textContent='Gespeichert: Browser-Speicher + lokale Datenbank · '+new Date().toLocaleTimeString();}).catch(()=>{const el=document.getElementById('storageStatus');if(el)el.textContent='Im Browser gespeichert; zusätzliche Datenbank-Sicherung derzeit nicht verfügbar.'});updateProgressTimeline();}catch(e){const el=document.getElementById('storageStatus');if(el)el.textContent='Speichern fehlgeschlagen: '+e.message;}}
 async function restoreDurableIfNeeded(){try{const backup=await readDurableSnapshot();const current=JSON.parse(localStorage.getItem('balanceApp')||'{}');if(backup&&Object.keys(backup).length>Object.keys(current).length){data=backup;localStorage.setItem('balanceApp',JSON.stringify(data));localStorage.setItem('balanceApp_v10',JSON.stringify(data));loadProfile();renderAll();renderAdaptive();generateInsights();renderExperiments();renderShopping();}storageReady=true;hydrationComplete=true;writeDurableSnapshot(data).catch(()=>{});const el=document.getElementById('storageStatus');if(el)el.textContent='Speicher geprüft · Browser-Speicher und lokale Datenbank verfügbar.';updateProgressTimeline();}catch(e){const el=document.getElementById('storageStatus');if(el)el.textContent='Lokale Datenbank-Sicherung konnte nicht geprüft werden. Browser-Speicher bleibt aktiv.'}}
 function exportBalanceData(){const payload={app:'BALANCE',version:10,exportedAt:new Date().toISOString(),data};const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='BALANCE_backup_'+localISODate()+'.json';a.click();URL.revokeObjectURL(url)}
-function importBalanceData(event){const file=event.target.files&&event.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const parsed=JSON.parse(reader.result);const incoming=parsed.data||parsed;if(!incoming||typeof incoming!=='object'||Array.isArray(incoming))throw new Error('Ungültige Sicherungsdatei');if(!confirm('Vorhandene BALANCE-Daten mit der Sicherung zusammenführen? Bestehende Einträge bleiben erhalten, neuere Werte aus der Sicherung ergänzen sie.'))return;const merged={...data,...incoming};for(const k of ['experiments','checkinHistory','history']){merged[k]=[...(data[k]||[]),...(incoming[k]||[])].filter((x,i,a)=>a.findIndex(y=>String(y.id||y.date||JSON.stringify(y))===String(x.id||x.date||JSON.stringify(x)))===i)}merged.dailyRecords={...(data.dailyRecords||{}),...(incoming.dailyRecords||{})};merged.progressHistory={...(data.progressHistory||{}),...(incoming.progressHistory||{})};data=merged;save();loadProfile();renderAll();renderAdaptive();generateInsights();renderExperiments();renderShopping();alert('Sicherung importiert.');}catch(e){alert('Import nicht möglich: '+e.message)}finally{event.target.value=''}};reader.readAsText(file)}
+async function importBalanceData(event){
+ const input=event.target,file=input.files&&input.files[0];if(!file)return;
+ try{
+  const parsed=JSON.parse(await file.text());
+  if(parsed.app!=='BALANCE'||!parsed.data||typeof parsed.data!=='object'||Array.isArray(parsed.data))throw Error('Keine gültige BALANCE-Sicherung');
+  const incoming=parsed.data;
+  if(!confirm('Sicherung vom '+(parsed.exportedAt||'unbekannt')+' zusammenführen? Vorhandene Einträge haben bei Konflikten Vorrang. Bitte vorher aktuellen Stand exportieren.'))return;
+  const merge=(a,b)=>{
+   if(a===undefined||a===null)return b;
+   if(b===undefined||b===null)return a;
+   if(Array.isArray(a)&&Array.isArray(b)){
+    const out=a.slice();
+    for(const v of b){const key=x=>x&&typeof x==='object'?(x.id!==undefined?'id:'+x.id:x.date?'date:'+x.date:JSON.stringify(x)):JSON.stringify(x);
+     const i=out.findIndex(x=>key(x)===key(v));if(i<0)out.push(v);else if(v&&typeof v==='object'&&!Array.isArray(v))out[i]=merge(out[i],v);}
+    return out;
+   }
+   if(typeof a==='object'&&typeof b==='object'&&!Array.isArray(a)&&!Array.isArray(b)){
+    const out={...a};for(const k of Object.keys(b)){if(['__proto__','constructor','prototype'].includes(k))continue;out[k]=merge(a[k],b[k]);}return out;
+   }
+   return a;
+  };
+  const merged=merge(data,incoming);
+  if(Array.isArray(merged.checkinHistory)){const seen=new Set();merged.checkinHistory=merged.checkinHistory.filter(x=>{if(!x.date)return true;if(seen.has(x.date))return false;seen.add(x.date);return true;});}
+  const before=JSON.stringify(data);
+  localStorage.setItem('balanceBeforeImport',before);
+  data=merged;save();loadProfile();renderAll();renderAdaptive();generateInsights();renderExperiments();renderShopping();
+  alert('Sicherung zusammengeführt. Vorheriger Stand wurde zusätzlich lokal gesichert. Bitte Verlauf prüfen und erneut exportieren.');
+ }catch(e){alert('Import nicht möglich: '+e.message)}finally{input.value='';}
+}
 function buildShifts(){document.getElementById('shifts').innerHTML=days.map((d,i)=>`<div class="span4"><label>${d}</label><input id="shift${i}" placeholder="z. B. 08:00–16:00"></div>`).join('')}
 buildShifts();
 let selectedShiftImage=null;
