@@ -999,27 +999,35 @@ window.balanceGoogleSignOut=async function(){try{await auth.signOut();status('Du
 <script>
 (function(){
  function balanceScore(){
-  const c=window.data&&data.checkin||null;
-  const r=window.data&&data.dailyRecords&&data.dailyRecords[localISODate()]||null;
+  const c=data.checkin||{};
+  const r=data.dailyRecords&&data.dailyRecords[localISODate()]||null;
   const tasks=r&&r.tasks?Object.values(r.tasks):[];
-  const completed=tasks.filter(Boolean).length;
-  const total=tasks.length;
-  const activeGoals=(window.data&&data.goalEngine&&Array.isArray(data.goalEngine.selected))?data.goalEngine.selected.length:((window.data&&Array.isArray(data.goals))?data.goals.length:0);
-  const energy=Number(c&&c.energy);
-  const hasCheckin=!!(c&&c.date===localDate(new Date())&&Number.isFinite(energy)&&energy>0);
-  let score=null;
-  if(hasCheckin){
-   const energyScore=Math.max(0,Math.min(100,energy*10));
-   const taskScore=total?Math.round(completed/total*100):60;
-   const recoveryScore=(c.health==='ill'||c.health==='symptoms')?100:(c.health==='tired'?65:85);
-   score=Math.round(energyScore*.4+taskScore*.4+recoveryScore*.2);
-  }
+  const completed=tasks.filter(Boolean).length,total=tasks.length;
+  const p=goalProfile(), activeGoals=p.selected.length;
+  const num=v=>v===null||v===undefined||String(v).trim()===''?NaN:Number(String(v).replace(',','.'));
+  let sum=0,weights=0;
+  p.selected.forEach(g=>{
+   const b=num(g.baseline),t=num(g.target);
+   const last=p.history.filter(h=>h.goalId===g.id&&Number.isFinite(num(h.value))&&h.date<=localISODate()).sort((a,b)=>b.date.localeCompare(a.date)||(b.at||'').localeCompare(a.at||''))[0];
+   if(!last||!Number.isFinite(b)||!Number.isFinite(t)||b===t)return;
+   const progress=Math.max(0,Math.min(100,(num(last.value)-b)/(t-b)*100));
+   const w=g.priority==='primary'?2:1;sum+=progress*w;weights+=w;
+  });
+  const goalScore=weights?sum/weights:null;
+  const energy=Number(c.energy);
+  const hasCheckin=c.date===localISODate()&&Number.isFinite(energy)&&energy>0;
+  const parts=[];
+  if(goalScore!==null)parts.push([goalScore,50]);
+  if(hasCheckin)parts.push([Math.max(0,Math.min(100,energy*10)),25]);
+  if(total)parts.push([completed/total*100,15]);
+  if(hasCheckin)parts.push([(c.health==='ill'||c.health==='symptoms')?100:c.health==='tired'?65:85,10]);
+  const score=parts.length?Math.round(parts.reduce((a,[v,w])=>a+v*w,0)/parts.reduce((a,[v,w])=>a+w,0)):null;
   const value=document.getElementById('balanceScoreValue');
   if(!value)return;
   value.textContent=score===null?'—':score;
   document.getElementById('balanceScoreRing').style.setProperty('--score-angle',(score||0)*3.6+'deg');
   document.getElementById('balanceScoreTitle').textContent=score===null?'Starte mit deinem Check-in':score>=80?'Du bist gut in Balance':score>=60?'Ein stabiler Tag':'Heute zählt dein eigenes Tempo';
-  document.getElementById('balanceScoreText').textContent=score===null?'Der Score kombiniert Tagesenergie (40 %), umgesetzte Schritte (40 %) und Erholungs-/Gesundheitskontext (20 %). Ohne Check-in wird kein Wert geschätzt.': 'Dein heutiger Balance Score: '+score+'/100. Er ist ein Orientierungssignal, keine Leistungsnote und keine medizinische Bewertung.';
+  document.getElementById('balanceScoreText').textContent='Zielfortschritt: '+(goalScore===null?'noch keine auswertbare Messung':Math.round(goalScore)+' %')+'. Gewichtung: Ziele 50 %, Energie 25 %, Schritte 15 %, Erholung 10 %. Fehlende Komponenten werden ausgelassen und die übrigen Gewichte angepasst. Kein medizinischer Score.';
   document.getElementById('dashEnergy').textContent=hasCheckin?energy+'/10':'—';
   document.getElementById('dashTasks').textContent=total?completed+'/'+total:'—';
   document.getElementById('dashGoals').textContent=activeGoals||'—';
