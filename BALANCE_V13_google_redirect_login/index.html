@@ -236,8 +236,8 @@ main{margin-left:248px!important;padding-left:34px!important;padding-right:34px!
 #accountCorner [hidden]{display:none!important}
 </style>
 <nav id="tabs">
-<button class="active" data-tab="dashboard">Dashboard</button><button data-tab="today">Heute</button><button data-tab="checkin">Check-in</button><button data-tab="progress">Fortschritt</button><button data-tab="shopping">Einkauf</button>
-<button data-tab="week">Wochenplan</button><button data-tab="profile">Mein Profil</button><button data-tab="discovery">Self Discovery</button><button data-tab="goalEngine">Meine Ziele</button><button data-tab="scale">Körperanalyse</button>
+<button class="active" data-tab="dashboard">Dashboard</button><button data-tab="today">Heute</button><button data-tab="checkin">Check-in</button><button data-tab="shopping">Einkauf</button>
+<button data-tab="profile">Mein Profil</button><button data-tab="discovery">Self Discovery</button><button data-tab="goalEngine">Meine Ziele</button><button data-tab="scale">Körperanalyse</button>
 </nav>
 <section id="dashboard" class="panel active">
 <div class="grid">
@@ -260,24 +260,13 @@ main{margin-left:248px!important;padding-left:34px!important;padding-right:34px!
 </div>
 <div class="span12 card"><h2>Dein Tagesplan</h2><button class="btn primary" onclick="showTab('today')">Heute öffnen →</button></div></div></section>
 <section id="today" class="panel"><div class="grid">
-<div class="span8"><div class="card"><div class="eyebrow" id="todayDate"></div><h1>Dein realistischer Tag.</h1><div class="actions day-switch"><button class="btn primary" id="showTodayBtn" onclick="renderToday(0)">Heute</button><button class="btn" id="showTomorrowBtn" onclick="renderToday(1)">Morgen</button></div><p id="todayIntro">Dein Plan richtet sich nach deinem Alltag und deiner heutigen Energie.</p><div class="actions"><button class="btn primary" onclick="showTab('checkin')">Tages-Check-in</button><button class="btn" onclick="showTab('week')">Wochenplan ansehen</button></div></div></div>
+<div class="span8"><div class="card"><div class="eyebrow" id="todayDate"></div><h1>Dein realistischer Tag.</h1><div class="actions day-switch"><button class="btn primary" id="showTodayBtn" onclick="renderToday(0)">Heute</button><button class="btn" id="showTomorrowBtn" onclick="renderToday(1)">Morgen</button></div><p id="todayIntro">Dein Plan richtet sich nach deinem Alltag und deiner heutigen Energie.</p><div class="actions"><button class="btn primary" onclick="showTab('checkin')">Tages-Check-in</button></div></div></div>
 <div class="span4"><div class="card"><div class="eyebrow">Aktuelles Gewicht</div><div class="stat"><span id="dashWeight">—</span> <span style="font-size:14px">kg</span></div><p id="dashGoal">Zielgewicht ergänzen</p><div class="bar"><i id="progressBar"></i></div></div></div>
 <div class="span6"><div class="card"><h2>Dein Tagesablauf</h2><div id="schedule"></div></div></div>
 <div class="span6"><div class="card"><h2>Deine Mahlzeiten</h2><div class="today-photo meal-photo"></div><div id="meals"></div></div></div>
 <div class="span12"><div class="card"><h2 id="workoutHeading">Bewegung heute</h2><div class="today-photo workout-photo"></div><div id="workout"></div><p class="small">Ausgewählte YouTube-Videos werden direkt eingebettet. Zum Abspielen ist eine Internetverbindung erforderlich.</p></div></div>
 </div></section>
-<section id="week" class="panel"><div class="card"><div class="eyebrow">Deine Woche</div><h1>Wochenplan</h1><p>Trage zuerst deine Schichten im Profil ein. Der Plan ist ein editierbarer Startpunkt, kein starrer Auftrag.</p><div id="weekPlan"></div>
-<div class="ocr-box">
-<h2>Arbeitsplan als Foto oder Screenshot übernehmen</h2>
-<p>Wähle ein Bild deines Dienstplans. Die Texterkennung läuft auf diesem Gerät; das Bild wird nicht an einen OCR-Server hochgeladen. Die Erkennung kann Fehler machen – bitte kontrolliere alle Zeiten vor dem Speichern.</p>
-<input id="shiftImage" type="file" accept="image/*" hidden><div class="actions"><button class="btn primary" id="uploadShiftBtn" type="button" onclick="document.getElementById('shiftImage').click()">Arbeitsplan hochladen</button></div><p class="small">Tippe hier, um ein Foto oder einen Screenshot aus deinen Dateien bzw. Fotos auszuwählen.</p>
-<img id="shiftImagePreview" class="shift-preview" alt="Vorschau des ausgewählten Dienstplans" hidden>
-<div class="actions"><button class="btn primary" id="recognizeShiftBtn" type="button" onclick="recognizeShiftImage()">Bild auslesen</button><button class="btn" type="button" onclick="clearShiftImage()">Bild entfernen</button></div>
-<div class="ocr-progress" id="ocrProgressWrap" hidden><i id="ocrProgressBar"></i></div><div class="ocr-status" id="ocrStatus" aria-live="polite">Noch kein Bild ausgelesen.</div>
-<label for="ocrText">Erkannter Text (bei Bedarf korrigieren)</label><textarea id="ocrText" placeholder="Hier erscheint der erkannte Text …"></textarea>
-<div class="actions"><button class="btn" type="button" onclick="applyRecognizedShifts()">Erkannte Zeiten in den Wochenplan übernehmen</button><button class="btn" type="button" onclick="showTab('profile')">Zeiten prüfen und speichern</button></div>
-<p class="small">Hinweis: Wenn dein Dienstplan als Tabelle mit mehreren Personen dargestellt ist, kann die automatische Zuordnung falsch sein. Prüfe deshalb jeden Wochentag im Profil. Du kannst die Zeiten dort jederzeit manuell ändern.</p>
-</div></div></section>
+
 <section id="checkin" class="panel"><div class="card"><div class="eyebrow">Tägliche Rückmeldung</div><h1>Wie geht es dir heute?</h1><p>Deine Rückmeldung hilft, Vorschläge künftig realistischer zu machen.</p>
 <div class="grid">
 <div class="span4"><label>Energie (1–10)</label><input id="energy" type="number" min="1" max="10" value="6"></div>
@@ -309,7 +298,9 @@ main{margin-left:248px!important;padding-left:34px!important;padding-right:34px!
    <div class="span12"><h2>Wochenreview</h2><div id="weeklyReview"></div><button class="btn" onclick="renderWeeklyReview()">Review aktualisieren</button></div>
   </div>
  </div>
-</div></section>
+</div><details id="progress" class="card" style="margin-top:20px"><summary style="cursor:pointer;font-weight:600">Fortschritt &amp; Verlauf</summary><div class="card"><div class="eyebrow">Deine Entwicklung</div><h1>Fortschritt dokumentieren</h1><div class="grid"><div class="span4"><label>Gewicht heute (kg)</label><input id="logWeight" type="number" step=".1"></div><div class="span4"><label>Datum</label><input id="logDate" type="date"></div><div class="span4" style="display:flex;align-items:end"><button class="btn primary" onclick="addWeight()">Eintrag speichern</button></div><div class="span12"><div id="weightHistory"></div></div></div>
+<div class="item"><div class="row" style="justify-content:space-between;align-items:center"><div><h2>Parameter im Zeitverlauf</h2><p>Vergleiche deine Entwicklung über mehrere Wochen. Es werden nur tatsächlich gespeicherte Messwerte angezeigt.</p></div><div style="min-width:145px"><label for="progressRange">Zeitraum</label><select id="progressRange" onchange="renderProgressCharts()"><option value="7">7 Tage</option><option value="30" selected>30 Tage</option><option value="90">90 Tage</option><option value="all">Gesamter Verlauf</option></select></div></div><div id="progressCharts" class="grid"></div></div>
+<div class="item"><h2>Dein Datenarchiv</h2><p>Deine Tagesdaten werden lokal im Browser und zusätzlich in einer separaten IndexedDB-Sicherung gespeichert. Nach dem Import einer Sicherungsdatei werden die Daten lokal wiederhergestellt. Wenn du angemeldet bist, kannst du sie anschließend direkt in deine Cloud-Sicherung übertragen.</p><p id="storageStatus" class="notice" aria-live="polite">Speicherstatus wird geprüft …</p><div class="actions"><button class="btn" onclick="exportBalanceData()">Daten exportieren</button><div><label for="importBalanceFile">Sicherung importieren (JSON)</label><input id="importBalanceFile" type="file" accept="application/json,.json" onchange="importBalanceData(event)"></div></div></div><div class="item"><h2>Verlauf der letzten Tage</h2><div id="progressTimeline"></div></div></div></details></section>
 <section id="profile" class="panel"><div class="card"><div class="eyebrow">Deine Ausgangsdaten</div><h1>Mein Profil</h1><p>Ändere die Werte jederzeit. Die Ernährungsform ist standardmäßig „Allesesser:in“. Allergien und Unverträglichkeiten bitte getrennt und möglichst konkret eintragen. Bei Allergien ersetzt BALANCE keine Zutaten- oder Kreuzkontaminationsprüfung.</p>
 <div class="grid">
 <div class="span4"><label>Alter</label><input id="age" type="number" min="18" max="100" value="31"></div>
@@ -328,11 +319,19 @@ main{margin-left:248px!important;padding-left:34px!important;padding-right:34px!
 <div class="span6"><label>Besondere gesundheitliche Hinweise (optional)</label><textarea id="healthNotes" placeholder="Diagnosen oder Einschränkungen nur, wenn du sie hier speichern möchtest"></textarea></div>
 <div class="span12"><h2>Arbeitsplan</h2><p>Zeiten im Format 08:00–16:00. Freie Tage leer lassen.</p><div class="grid" id="shifts"></div></div>
 <div class="span12"><button class="btn primary" onclick="saveProfile()">Profil und Arbeitsplan speichern</button><span id="profileSaved" class="muted"></span></div>
-</div></div></section>
+</div></div><div class="ocr-box">
+<h2>Arbeitsplan als Foto oder Screenshot übernehmen</h2>
+<p>Wähle ein Bild deines Dienstplans. Die Texterkennung läuft auf diesem Gerät; das Bild wird nicht an einen OCR-Server hochgeladen. Die Erkennung kann Fehler machen – bitte kontrolliere alle Zeiten vor dem Speichern.</p>
+<input id="shiftImage" type="file" accept="image/*" hidden><div class="actions"><button class="btn primary" id="uploadShiftBtn" type="button" onclick="document.getElementById('shiftImage').click()">Arbeitsplan hochladen</button></div><p class="small">Tippe hier, um ein Foto oder einen Screenshot aus deinen Dateien bzw. Fotos auszuwählen.</p>
+<img id="shiftImagePreview" class="shift-preview" alt="Vorschau des ausgewählten Dienstplans" hidden>
+<div class="actions"><button class="btn primary" id="recognizeShiftBtn" type="button" onclick="recognizeShiftImage()">Bild auslesen</button><button class="btn" type="button" onclick="clearShiftImage()">Bild entfernen</button></div>
+<div class="ocr-progress" id="ocrProgressWrap" hidden><i id="ocrProgressBar"></i></div><div class="ocr-status" id="ocrStatus" aria-live="polite">Noch kein Bild ausgelesen.</div>
+<label for="ocrText">Erkannter Text (bei Bedarf korrigieren)</label><textarea id="ocrText" placeholder="Hier erscheint der erkannte Text …"></textarea>
+<div class="actions"><button class="btn" type="button" onclick="applyRecognizedShifts()">Erkannte Zeiten in den Wochenplan übernehmen</button><button class="btn" type="button" onclick="showTab('profile')">Zeiten prüfen und speichern</button></div>
+<p class="small">Hinweis: Wenn dein Dienstplan als Tabelle mit mehreren Personen dargestellt ist, kann die automatische Zuordnung falsch sein. Prüfe deshalb jeden Wochentag im Profil. Du kannst die Zeiten dort jederzeit manuell ändern.</p>
+</div></section>
 <section id="shopping" class="panel"><div class="card"><div class="eyebrow">Wöchentlich einkaufen</div><h1>Einkaufsliste</h1><p>Diese Liste wird aus den aktuell geplanten Wochenmahlzeiten erstellt. Mengen sind Planungswerte für eine Person und können angepasst werden.</p><div id="shoppingList"></div><div class="actions"><button class="btn" onclick="window.print()">Drucken</button><button class="btn" onclick="resetChecks()">Häkchen zurücksetzen</button></div></div></section>
-<section id="progress" class="panel"><div class="card"><div class="eyebrow">Deine Entwicklung</div><h1>Fortschritt dokumentieren</h1><div class="grid"><div class="span4"><label>Gewicht heute (kg)</label><input id="logWeight" type="number" step=".1"></div><div class="span4"><label>Datum</label><input id="logDate" type="date"></div><div class="span4" style="display:flex;align-items:end"><button class="btn primary" onclick="addWeight()">Eintrag speichern</button></div><div class="span12"><div id="weightHistory"></div></div></div>
-<div class="item"><div class="row" style="justify-content:space-between;align-items:center"><div><h2>Parameter im Zeitverlauf</h2><p>Vergleiche deine Entwicklung über mehrere Wochen. Es werden nur tatsächlich gespeicherte Messwerte angezeigt.</p></div><div style="min-width:145px"><label for="progressRange">Zeitraum</label><select id="progressRange" onchange="renderProgressCharts()"><option value="7">7 Tage</option><option value="30" selected>30 Tage</option><option value="90">90 Tage</option><option value="all">Gesamter Verlauf</option></select></div></div><div id="progressCharts" class="grid"></div></div>
-<div class="item"><h2>Dein Datenarchiv</h2><p>Deine Tagesdaten werden lokal im Browser und zusätzlich in einer separaten IndexedDB-Sicherung gespeichert. Nach dem Import einer Sicherungsdatei werden die Daten lokal wiederhergestellt. Wenn du angemeldet bist, kannst du sie anschließend direkt in deine Cloud-Sicherung übertragen.</p><p id="storageStatus" class="notice" aria-live="polite">Speicherstatus wird geprüft …</p><div class="actions"><button class="btn" onclick="exportBalanceData()">Daten exportieren</button><div><label for="importBalanceFile">Sicherung importieren (JSON)</label><input id="importBalanceFile" type="file" accept="application/json,.json" onchange="importBalanceData(event)"></div></div></div><div class="item"><h2>Verlauf der letzten Tage</h2><div id="progressTimeline"></div></div></div></section>
+
 
 
 <section id="discovery" class="panel">
@@ -424,7 +423,7 @@ function rateMeal(i,kind){const menu=(data.currentMenu&&data.currentMenu.menu)||
 let data=JSON.parse(localStorage.getItem('balanceApp')||'{}');
 function val(id){return document.getElementById(id).value}
 function set(id,v){if(v!==undefined&&document.getElementById(id))document.getElementById(id).value=v}
-function showTab(id){if(id==='adaptive')id='checkin';document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));if(id==='today'||id==='dashboard')renderToday()}
+function showTab(id){if(id==='progress'){showTab('checkin');document.getElementById('progress').open=true;document.getElementById('progress').scrollIntoView();return}if(id==='adaptive')id='checkin';document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));if(id==='today'||id==='dashboard')renderToday()}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
 const BALANCE_DB='balance-app-v10';
 const BALANCE_STORE='snapshots';
@@ -635,7 +634,7 @@ function renderToday(offset=0){
  const ratingUI=offset===0?`<div class="item"><b>Workout bewerten</b><p class="small">Wie gut hat dir dieses Workout gefallen?</p><div class="actions">${[1,2,3,4,5].map(n=>`<button class="btn ${rating?.like===n?'primary':''}" type="button" onclick="balanceWorkoutRate(${n},'${rating?.repeat||''}','${rating?.effort||''}')">${n}</button>`).join('')}</div><p class="small">Würdest du es wiederholen?</p><div class="actions"><button class="btn" type="button" onclick="balanceWorkoutRate(${rating?.like||3},'yes','${rating?.effort||''}')">Ja</button><button class="btn" type="button" onclick="balanceWorkoutRate(${rating?.like||3},'no','${rating?.effort||''}')">Nein</button></div><p class="small">Belastung</p><div class="actions">${['leicht','passend','zu schwer'].map(v=>`<button class="btn" type="button" onclick="balanceWorkoutRate(${rating?.like||3},'${rating?.repeat||''}','${v}')">${v}</button>`).join('')}</div>${rating?'<p class="small">Bewertung gespeichert: '+rating.like+'/5 · '+(rating.repeat||'')+' · '+(rating.effort||'')+'</p>':''}</div>`:'';
  document.getElementById('workout').innerHTML=`<p><b>${rec.title}</b></p><p>${rec.detail}</p>${video}${ratingUI}<p class="small">${shift?'Berücksichtigt: Arbeitszeit '+shift+(hours>=6?' (längere Schicht)':''):'Keine Arbeitszeit für diesen Wochentag gespeichert.'}</p>`;
 }
-function renderWeek(){document.getElementById('weekPlan').innerHTML=days.map((d,i)=>`<div class="item"><h3>${d} ${((data.shifts||[])[i])?'<span class="pill">Arbeit '+data.shifts[i]+'</span>':'<span class="pill">Flexibler Tag</span>'}</h3><div class="muted">${i%2===0?'Moderate Bewegung oder Krafttraining':'Walking, Mobilität oder Erholung'} · Mahlzeiten aus deinem Basisplan · Einkauf und Vorbereitung nach Zeitfenster</div></div>`).join('')}
+function renderWeek(){if(!document.getElementById('weekPlan'))return;document.getElementById('weekPlan').innerHTML=days.map((d,i)=>`<div class="item"><h3>${d} ${((data.shifts||[])[i])?'<span class="pill">Arbeit '+data.shifts[i]+'</span>':'<span class="pill">Flexibler Tag</span>'}</h3><div class="muted">${i%2===0?'Moderate Bewegung oder Krafttraining':'Walking, Mobilität oder Erholung'} · Mahlzeiten aus deinem Basisplan · Einkauf und Vorbereitung nach Zeitfenster</div></div>`).join('')}
 function renderShopping(){
  const now=new Date();const monday=new Date(now);monday.setHours(12,0,0,0);monday.setDate(monday.getDate()-((monday.getDay()+6)%7));
  const jan1=new Date(now.getFullYear(),0,1);const weekNo=Math.floor((now-jan1)/604800000);const weekShift=((weekNo%4)+4)%4;
@@ -764,7 +763,7 @@ saveCheckin=function(){
 const _oldRenderAll=renderAll;
 renderAll=function(){_oldRenderAll();renderAdaptive();generateInsights();renderExperiments()};
 const _oldShowTab=showTab;
-showTab=function(id){_oldShowTab(id);if(id==='progress')renderProgressCharts();if(id==='checkin')renderAdaptive();if(id==='discovery'){generateInsights();renderExperiments()}};
+showTab=function(id){_oldShowTab(id);if(id==='progress')renderProgressCharts();if(id==='checkin'){renderAdaptive();renderProgressCharts();}if(id==='discovery'){generateInsights();renderExperiments()}};
 document.getElementById('experimentStart').value=isoToday();
 
 
