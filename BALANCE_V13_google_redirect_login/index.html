@@ -70,7 +70,7 @@ p,.muted{color:var(--muted)}
  <p class="small">Beim ersten Anmelden werden lokale und Cloud-Daten nicht automatisch überschrieben. Du entscheidest ausdrücklich, welche Daten geladen oder hochgeladen werden.</p>
 </section>
 <nav id="tabs">
-<button class="active" data-tab="today">Heute</button><button data-tab="week">Wochenplan</button><button data-tab="checkin">Check-in</button><button data-tab="profile">Mein Profil</button><button data-tab="shopping">Einkauf</button><button data-tab="progress">Fortschritt</button><button data-tab="adaptive">Tagesplan & Feedback</button><button data-tab="discovery">Self Discovery</button><button data-tab="scale">Körperanalyse</button>
+<button class="active" data-tab="today">Heute</button><button data-tab="week">Wochenplan</button><button data-tab="checkin">Check-in</button><button data-tab="profile">Mein Profil</button><button data-tab="shopping">Einkauf</button><button data-tab="progress">Fortschritt</button><button data-tab="adaptive">Tagesplan & Feedback</button><button data-tab="discovery">Self Discovery</button><button data-tab="goalEngine">Meine Ziele</button><button data-tab="scale">Körperanalyse</button>
 </nav>
 <section id="today" class="panel active">
 <div class="grid">
@@ -162,6 +162,36 @@ p,.muted{color:var(--muted)}
    <label>Woran erkenne ich ein Ergebnis?</label><input id="experimentMeasure" placeholder="z. B. Hunger nach der Schicht, Planumsetzung">
    <button class="btn primary" onclick="startExperiment()">Experiment starten</button>
    <div id="experimentBoard"></div>
+  </div>
+ </div>
+</section>
+
+
+<section id="goalEngine" class="panel">
+ <div class="card">
+  <div class="eyebrow">BALANCE Goal Engine · Zielbasiertes Lernen</div>
+  <h1>Deine Ziele geben die Richtung vor.</h1>
+  <p>Wähle mehrere Ziele. BALANCE ordnet passende Maßnahmen zu und passt Vorschläge anhand deiner Rückmeldungen an. Du kannst Ziele jederzeit ändern.</p>
+  <div class="notice">Die Zielauswahl ist fest strukturiert; dein Weg dorthin bleibt flexibel. Körperanalyse-Waagen liefern Schätzwerte. Achte deshalb bei Körperfett und Muskelmasse vor allem auf längerfristige Trends.</div>
+  <div class="item"><h2>1. Zielkatalog</h2><p>Aktiviere alle Ziele, die dir wichtig sind. Danach legst du fest, welches Ziel aktuell Vorrang hat.</p>
+   <div id="goalCatalog"></div>
+  </div>
+  <div class="item"><h2>2. Deine aktiven Ziele und Messgrößen</h2><p>Ausgangswerte und Wunschwerte sind optional. Trage nur Werte ein, die du tatsächlich beobachten möchtest.</p>
+   <div id="activeGoals"></div>
+   <div class="actions"><button class="btn primary" type="button" onclick="saveGoalProfile()">Ziele und Prioritäten speichern</button></div>
+   <p id="goalSaveStatus" class="small" aria-live="polite"></p>
+  </div>
+  <div class="item"><h2>3. Deine nächsten passenden Schritte</h2><p>Die Vorschläge berücksichtigen deine aktiven Ziele, heutige Belastung und bisheriges Feedback. Gesundheit und Erholung haben Vorrang vor Leistungszielen.</p>
+   <div id="goalRecommendations"></div>
+  </div>
+  <div class="item"><h2>4. Fortschritt zu einem Ziel dokumentieren</h2>
+   <p>Notiere eine Messung oder Beobachtung. Nicht jedes Ziel braucht eine Zahl – auch eine regelmäßige Selbsteinschätzung kann sinnvoll sein.</p>
+   <div id="goalProgressForm"></div>
+   <div id="goalProgressHistory"></div>
+  </div>
+  <div class="item"><h2>Wie BALANCE daraus lernt</h2>
+   <div id="goalLearningSummary"></div>
+   <p class="small">BALANCE unterscheidet zwischen „gefällt mir“, „war machbar“ und einer tatsächlichen Veränderung. Einzelne Rückmeldungen beweisen keine Wirkung. Es werden zunächst nur deine eigenen dokumentierten Muster verwendet.</p>
   </div>
  </div>
 </section>
@@ -550,6 +580,103 @@ renderAll=function(){_oldRenderAll();renderAdaptive();generateInsights();renderE
 const _oldShowTab=showTab;
 showTab=function(id){_oldShowTab(id);if(id==='progress')renderProgressCharts();if(id==='adaptive')renderAdaptive();if(id==='discovery'){generateInsights();renderExperiments()}};
 document.getElementById('experimentStart').value=isoToday();
+
+
+/* BALANCE Goal Engine v1 — fixed goal catalog, personal feedback learning */
+const BALANCE_GOALS=[
+{id:'firmness',cat:'Ästhetik',name:'Straffheit und Körperkontur',metric:'Taillenumfang oder standardisierte Selbsteinschätzung',unit:'cm / 1–10',frequency:'alle 2–4 Wochen',actions:['Progressives Krafttraining','Ausreichend Erholung und regelmäßige Mahlzeiten','Körpermaße nur unter vergleichbaren Bedingungen erfassen'],kind:'body'},
+{id:'skin',cat:'Ästhetik',name:'Hautbild und Hautpflege',metric:'Selbsteinschätzung des Hautbilds',unit:'1–10',frequency:'wöchentlich',actions:['Einfache, verträgliche Hautpflegeroutine','Ausreichend Schlaf und ausgewogene Ernährung','Bei anhaltenden Hautproblemen dermatologisch abklären'],kind:'wellbeing'},
+{id:'definition',cat:'Ästhetik',name:'Muskeldefinition',metric:'Kraftwerte und optional Körperfett-Trend',unit:'Werte / %',frequency:'alle 2–4 Wochen',actions:['Krafttraining mit schrittweiser Steigerung','Proteinreiche, ausreichende Ernährung','Regeneration einplanen'],kind:'strength'},
+{id:'posture',cat:'Ästhetik',name:'Aufrechte Haltung',metric:'Selbsteinschätzung von Haltung und Beschwerden',unit:'1–10',frequency:'wöchentlich',actions:['Rumpf- und Rückenkräftigung','Kurze Mobilitäts-Pausen','Arbeitsplatz und Alltagshaltung variieren'],kind:'mobility'},
+{id:'endurance',cat:'Fitness & Leistung',name:'Ausdauer verbessern',metric:'Dauer einer standardisierten Cardio-Einheit',unit:'Minuten',frequency:'wöchentlich',actions:['Moderates Cardio in machbaren Einheiten','Belastung langsam steigern','Puls und Erholung beobachten'],kind:'cardio'},
+{id:'strength',cat:'Fitness & Leistung',name:'Stärker werden',metric:'Wiederholungen oder Trainingsgewicht bei einer Übung',unit:'Wdh. / kg',frequency:'pro Training',actions:['Regelmäßiges progressives Krafttraining','Technik vor Gewicht','Zwischen Belastungen ausreichend erholen'],kind:'strength'},
+{id:'mobility',cat:'Fitness & Leistung',name:'Beweglichkeit verbessern',metric:'Beweglichkeits-Selbsteinschätzung',unit:'1–10',frequency:'wöchentlich',actions:['Kurze, regelmäßige Mobilitätsroutine','Bewegungsumfang schmerzfrei steigern','Pausen bei langem Sitzen oder Stehen'],kind:'mobility'},
+{id:'balance',cat:'Fitness & Leistung',name:'Balance und Koordination',metric:'Sicherheits- und Balance-Selbsteinschätzung',unit:'1–10',frequency:'wöchentlich',actions:['Einfache Gleichgewichtsübungen mit sicherem Halt','Koordinative Bewegungsabläufe','Schwierigkeit langsam steigern'],kind:'mobility'},
+{id:'recovery',cat:'Fitness & Leistung',name:'Erholung und Belastbarkeit',metric:'Erholungsgefühl nach Belastung',unit:'1–10',frequency:'täglich / wöchentlich',actions:['Leichtere Tage und Pausen einplanen','Schlafrhythmus unterstützen','Belastung bei Krankheit oder Beschwerden reduzieren'],kind:'recovery'},
+{id:'bodyfat',cat:'Körperzusammensetzung',name:'Körperfettanteil beobachten',metric:'Körperfettanteil laut Waage',unit:'%',frequency:'alle 2–4 Wochen',actions:['Langfristigen Trend statt Einzelwert betrachten','Krafttraining und alltagstaugliche Ernährung kombinieren','Messbedingungen möglichst konstant halten'],kind:'body'},
+{id:'musclemass',cat:'Körperzusammensetzung',name:'Muskelmasse aufbauen oder erhalten',metric:'Muskelmasse / fettfreie Masse laut Waage',unit:'kg',frequency:'alle 2–4 Wochen',actions:['Regelmäßiges Krafttraining','Ausreichend Protein und Energie','Erholung zwischen Trainingseinheiten'],kind:'strength'},
+{id:'weight',cat:'Körperzusammensetzung',name:'Gewicht reduzieren oder stabilisieren',metric:'Gewichtstrend und Taillenumfang',unit:'kg / cm',frequency:'wöchentlich',actions:['Nachhaltige Mahlzeitenstruktur','Alltagsbewegung und Krafttraining','Keine extremen Einschränkungen oder Ausgleichsmaßnahmen'],kind:'body'},
+{id:'waist',cat:'Körperzusammensetzung',name:'Taillenumfang beobachten',metric:'Taillenumfang',unit:'cm',frequency:'alle 2–4 Wochen',actions:['Messung immer an derselben Stelle und ähnlich durchgeführt','Kraft und Ausdauer passend kombinieren','Verlauf statt Tagesveränderung betrachten'],kind:'body'},
+{id:'cardiohealth',cat:'Gesundheit & Funktion',name:'Herz-Kreislauf-Fitness unterstützen',metric:'Belastbarkeit bei einer gleichbleibenden Aktivität',unit:'1–10',frequency:'monatlich',actions:['Regelmäßige moderate Bewegung','Belastung schrittweise anpassen','Bei Beschwerden medizinisch abklären'],kind:'cardio'},
+{id:'core',cat:'Gesundheit & Funktion',name:'Rumpfstabilität und Rückenfunktion',metric:'Stabilitäts- und Komfort-Selbsteinschätzung',unit:'1–10',frequency:'wöchentlich',actions:['Sanftes Rumpftraining','Bewegungspausen im Alltag','Schmerzfreie Ausführung; Beschwerden abklären'],kind:'strength'},
+{id:'daily',cat:'Gesundheit & Funktion',name:'Alltagsbeweglichkeit erhalten',metric:'Leichtigkeit bei Alltagsaktivitäten',unit:'1–10',frequency:'wöchentlich',actions:['Regelmäßige kurze Geh- und Bewegungsphasen','Mobilität nach langen Sitz- oder Stehzeiten','Aktivität an Tagesform anpassen'],kind:'mobility'},
+{id:'energy',cat:'Wohlbefinden & Alltag',name:'Mehr Energie im Alltag',metric:'Tägliche Energie im Check-in',unit:'1–10',frequency:'täglich',actions:['Schlaf und Pausen priorisieren','Regelmäßige, ausreichende Mahlzeiten','Arbeitsbelastung und Erholung mitbeobachten'],kind:'wellbeing'},
+{id:'sleep',cat:'Wohlbefinden & Alltag',name:'Schlafqualität verbessern',metric:'Schlafdauer und subjektive Schlafqualität',unit:'Stunden / 1–10',frequency:'täglich',actions:['Konstante Schlafenszeit anstreben','Abendroutine vereinfachen','Koffein und Bildschirmzeit individuell beobachten'],kind:'wellbeing'},
+{id:'stress',cat:'Wohlbefinden & Alltag',name:'Stress reduzieren',metric:'Subjektives Stressniveau',unit:'1–10',frequency:'täglich / wöchentlich',actions:['Kurze Pausen und Atemübungen','Aufgaben in kleine Schritte teilen','Erholung nicht als Belohnung behandeln'],kind:'recovery'},
+{id:'consistency',cat:'Wohlbefinden & Alltag',name:'Kontinuität und Trainingsroutine',metric:'Machbare geplante Einheiten umgesetzt',unit:'Einheiten / Woche',frequency:'wöchentlich',actions:['Minimum-Option für schwierige Tage','Feste, realistische Zeitfenster','Nach Unterbrechungen ohne Nachholpflicht neu starten'],kind:'routine'}
+];
+function goalEscape(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function goalProfile(){data.goalProfile=data.goalProfile||{selected:[],history:[],feedback:[]};data.goalProfile.selected=data.goalProfile.selected||[];data.goalProfile.history=data.goalProfile.history||[];data.goalProfile.feedback=data.goalProfile.feedback||[];return data.goalProfile;}
+function goalById(id){return BALANCE_GOALS.find(g=>g.id===id);}
+function renderGoalCatalog(){
+ const p=goalProfile(),selected=new Set(p.selected.map(x=>x.id));
+ const cats=[...new Set(BALANCE_GOALS.map(g=>g.cat))];
+ document.getElementById('goalCatalog').innerHTML=cats.map(cat=>'<div class="item"><h3>'+goalEscape(cat)+'</h3>'+BALANCE_GOALS.filter(g=>g.cat===cat).map(g=>'<label class="check"><input type="checkbox" data-goal-pick="'+g.id+'" '+(selected.has(g.id)?'checked':'')+' onchange="toggleGoalSelection(\''+g.id+'\',this.checked)"><span><b>'+goalEscape(g.name)+'</b><br><span class="muted">'+goalEscape(g.metric)+' · '+goalEscape(g.frequency)+'</span></span></label>').join('')+'</div>').join('');
+}
+function toggleGoalSelection(id,on){
+ const p=goalProfile(),old=p.selected.find(x=>x.id===id);
+ if(on&&!old)p.selected.push({id,priority:p.selected.length?'secondary':'primary',baseline:'',target:'',unit:goalById(id)?.unit||''});
+ if(!on)p.selected=p.selected.filter(x=>x.id!==id);
+ if(p.selected.length&&!p.selected.some(x=>x.priority==='primary'))p.selected[0].priority='primary';
+ renderActiveGoals();renderGoalRecommendations();renderGoalLearning();
+}
+function renderActiveGoals(){
+ const p=goalProfile(),root=document.getElementById('activeGoals');
+ if(!p.selected.length){root.innerHTML='<p class="muted">Noch keine Ziele ausgewählt. Aktiviere oben mindestens ein Ziel.</p>';return;}
+ root.innerHTML=p.selected.map((x,i)=>{const g=goalById(x.id);if(!g)return '';return '<div class="item"><div class="row"><div><b>'+goalEscape(g.name)+'</b><p class="small">'+goalEscape(g.metric)+' · '+goalEscape(g.frequency)+'</p></div><div style="max-width:180px"><label>Priorität</label><select data-goal-priority="'+g.id+'" onchange="setGoalPriority(\''+g.id+'\',this.value)"><option value="primary" '+(x.priority==='primary'?'selected':'')+'>Hauptziel</option><option value="secondary" '+(x.priority!=='primary'?'selected':'')+'>Nebenziel</option></select></div></div><div class="row"><div><label>Ausgangswert ('+goalEscape(g.unit)+')</label><input data-goal-base="'+g.id+'" value="'+goalEscape(x.baseline)+'" placeholder="Optional"></div><div><label>Wunschwert ('+goalEscape(g.unit)+')</label><input data-goal-target="'+g.id+'" value="'+goalEscape(x.target)+'" placeholder="Optional"></div></div></div>';}).join('');
+}
+function setGoalPriority(id,value){const p=goalProfile();p.selected.forEach(x=>{if(x.id===id)x.priority=value;else if(value==='primary'&&x.priority==='primary')x.priority='secondary'});if(!p.selected.some(x=>x.priority==='primary')&&p.selected[0])p.selected[0].priority='primary';renderActiveGoals();renderGoalRecommendations();}
+function saveGoalProfile(){
+ const p=goalProfile();
+ p.selected.forEach(x=>{const b=document.querySelector('[data-goal-base="'+x.id+'"]'),t=document.querySelector('[data-goal-target="'+x.id+'"]'),pr=document.querySelector('[data-goal-priority="'+x.id+'"]');if(b)x.baseline=b.value.trim();if(t)x.target=t.value.trim();if(pr)x.priority=pr.value;});
+ if(p.selected.length&&!p.selected.some(x=>x.priority==='primary'))p.selected[0].priority='primary';
+ p.updatedAt=new Date().toISOString();save();document.getElementById('goalSaveStatus').textContent='Ziele gespeichert.';renderGoalRecommendations();renderGoalLearning();renderGoalProgressForm();
+}
+function goalContext(){
+ const c=data.checkin||{},level=(c.health==='ill'||c.health==='symptoms')?'recovery':(c.health==='tired'||c.energy<=4||c.workload==='high')?'minimum':'standard';
+ return {level,energy:+c.energy||0,workload:c.workload||''};
+}
+function goalFeedbackScore(id,action){
+ const rows=goalProfile().feedback.filter(x=>x.goalId===id&&x.action===action);
+ const positive=rows.filter(x=>x.rating==='useful'||x.rating==='doable').length;
+ const negative=rows.filter(x=>x.rating==='notuseful'||x.rating==='hard').length;
+ return positive*1.5-negative*1.5;
+}
+function renderGoalRecommendations(){
+ const p=goalProfile(),root=document.getElementById('goalRecommendations');
+ if(!p.selected.length){root.innerHTML='<p>Wähle zuerst ein oder mehrere Ziele aus.</p>';return;}
+ const ctx=goalContext();
+ const sorted=p.selected.map(x=>{const g=goalById(x.id);if(!g)return null;let score=x.priority==='primary'?5:2;score+=goalFeedbackScore(g.id,'action');if(ctx.level==='recovery'&&['recovery','wellbeing','mobility','routine'].includes(g.kind))score+=4;if(ctx.level==='minimum'&&['recovery','wellbeing','mobility','routine'].includes(g.kind))score+=2;if(ctx.level==='recovery'&&['strength','cardio'].includes(g.kind))score-=8;return {g,score,priority:x.priority};}).filter(Boolean).sort((a,b)=>b.score-a.score).slice(0,4);
+ root.innerHTML=(ctx.level==='recovery'?'<div class="notice">Dein letzter Check-in deutet auf Beschwerden oder Krankheit hin. Heute keine Leistungssteigerung erzwingen. Bei Krankheit oder deutlichen Beschwerden hat Erholung Vorrang.</div>':'')+sorted.map(({g,priority})=>'<div class="item"><div class="row"><div><h3>'+goalEscape(g.name)+'</h3><span class="pill">'+(priority==='primary'?'Hauptziel':'Nebenziel')+'</span></div></div><p><b>Messgröße:</b> '+goalEscape(g.metric)+' ('+goalEscape(g.unit)+')</p><ul>'+g.actions.map(a=>'<li>'+goalEscape(a)+'</li>').join('')+'</ul><p class="small">Rhythmus: '+goalEscape(g.frequency)+'</p><div class="actions"><button class="btn" onclick="rateGoalSuggestion(\''+g.id+'\',\'useful\')">Hilfreich</button><button class="btn" onclick="rateGoalSuggestion(\''+g.id+'\',\'doable\')">Machbar</button><button class="btn" onclick="rateGoalSuggestion(\''+g.id+'\',\'hard\')">Zu schwierig</button><button class="btn" onclick="rateGoalSuggestion(\''+g.id+'\',\'notuseful\')">Nicht passend</button></div></div>').join('');
+}
+function rateGoalSuggestion(id,rating){
+ const p=goalProfile();p.feedback.push({goalId:id,rating,action:'action',date:localISODate(),at:new Date().toISOString()});p.feedback=p.feedback.slice(-300);save();renderGoalRecommendations();renderGoalLearning();
+}
+function renderGoalProgressForm(){
+ const p=goalProfile(),root=document.getElementById('goalProgressForm');
+ if(!p.selected.length){root.innerHTML='<p>Wähle zuerst ein Ziel aus.</p>';return;}
+ root.innerHTML='<label for="goalMeasureId">Ziel</label><select id="goalMeasureId">'+p.selected.map(x=>{const g=goalById(x.id);return g?'<option value="'+g.id+'">'+goalEscape(g.name)+'</option>':''}).join('')+'</select><div class="row"><div><label for="goalMeasureValue">Messwert oder Einschätzung</label><input id="goalMeasureValue" placeholder="z. B. 6 oder 32"></div><div><label for="goalMeasureDate">Datum</label><input id="goalMeasureDate" type="date" value="'+localISODate()+'"></div></div><label for="goalMeasureNote">Notiz (optional)</label><input id="goalMeasureNote" placeholder="z. B. gleiche Messbedingungen, fühlte sich leichter an"><button class="btn primary" type="button" onclick="saveGoalMeasurement()">Messung speichern</button>';
+}
+function saveGoalMeasurement(){
+ const id=document.getElementById('goalMeasureId').value,value=document.getElementById('goalMeasureValue').value.trim(),date=document.getElementById('goalMeasureDate').value,note=document.getElementById('goalMeasureNote').value.trim();
+ if(!value||!date){alert('Bitte Messwert oder Beobachtung und Datum eintragen.');return;}
+ const p=goalProfile();p.history.push({goalId:id,value,date,note,at:new Date().toISOString()});p.history=p.history.slice(-500);save();renderGoalProgressHistory();renderGoalLearning();document.getElementById('goalMeasureValue').value='';document.getElementById('goalMeasureNote').value='';
+}
+function renderGoalProgressHistory(){
+ const p=goalProfile(),root=document.getElementById('goalProgressHistory');
+ const rows=p.history.slice().reverse().slice(0,12);
+ root.innerHTML=rows.length?'<h3>Letzte Messungen</h3>'+rows.map(x=>'<div class="item"><b>'+goalEscape(goalById(x.goalId)?.name||x.goalId)+'</b> · '+goalEscape(x.date)+' · '+goalEscape(x.value)+(x.note?' — '+goalEscape(x.note):'')+'</div>').join(''):'<p class="muted">Noch keine Messungen gespeichert.</p>';
+}
+function renderGoalLearning(){
+ const p=goalProfile(),root=document.getElementById('goalLearningSummary');
+ const counts={useful:0,doable:0,hard:0,notuseful:0};p.feedback.forEach(x=>{if(counts[x.rating]!==undefined)counts[x.rating]++});
+ root.innerHTML='<div class="grid"><div class="span4"><div class="stat">'+p.selected.length+'</div><p>Aktive Ziele</p></div><div class="span4"><div class="stat">'+p.feedback.length+'</div><p>Rückmeldungen zu Vorschlägen</p></div><div class="span4"><div class="stat">'+p.history.length+'</div><p>Messungen / Beobachtungen</p></div></div><p>Hilfreich: '+counts.useful+' · Machbar: '+counts.doable+' · Zu schwierig: '+counts.hard+' · Nicht passend: '+counts.notuseful+'.</p><p>Die Rangfolge wird anhand deiner Prioritäten, deiner Tagesform und wiederholter Rückmeldungen angepasst. Für belastbare persönliche Muster braucht es mehrere Beobachtungen über Zeit.</p>';
+}
+function renderGoalEngine(){
+ goalProfile();renderGoalCatalog();renderActiveGoals();renderGoalRecommendations();renderGoalProgressForm();renderGoalProgressHistory();renderGoalLearning();
+}
+const _goalShowTab=showTab;
+showTab=function(id){_goalShowTab(id);if(id==='goalEngine')renderGoalEngine();};
 
 </script>
 
