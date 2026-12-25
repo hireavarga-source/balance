@@ -173,6 +173,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 @media(max-width:560px){.score-card{flex-direction:column;align-items:flex-start;gap:14px}.score-ring{width:118px;height:118px;flex-basis:118px}.score-number{font-size:34px}.dashboard-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:16px}header .sub:last-child{display:none}}
 
 
+.dashboard-goal-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.dashboard-goal{padding:15px;border:1px solid #304638;border-radius:14px;background:#101b14;min-width:0}.dashboard-goal .row{align-items:flex-start}.dashboard-goal p{margin:7px 0}.dashboard-goal-values{display:flex;gap:14px;flex-wrap:wrap}@media(max-width:700px){.dashboard-goal-grid{grid-template-columns:1fr}}
 /* FINAL NAV FIX: keep the left navigation vertical at every viewport width */
 nav#tabs{
   position:fixed!important;left:0!important;top:0!important;bottom:0!important;
@@ -254,6 +255,7 @@ main{margin-left:248px!important;padding-left:34px!important;padding-right:34px!
  <div class="card kpi-card"><div class="kpi-label">Umgesetzte Schritte</div><div class="kpi-value" id="dashTasks">—</div><div class="kpi-foot">Heute dokumentiert</div></div>
  <div class="card kpi-card"><div class="kpi-label">Aktive Ziele</div><div class="kpi-value" id="dashGoals">—</div><div class="kpi-foot">Deine Prioritäten</div></div>
 </div>
+<div class="card" id="dashboardGoalsCard" style="grid-column:span 12"><div class="eyebrow">Deine Ausrichtung</div><h2>Alle aktiven Ziele</h2><div id="dashboardGoals"><p class="muted">Deine ausgewählten Ziele erscheinen hier.</p></div></div>
 <div class="grid" style="grid-column:span 12">
  <div class="span6 card image-tile"><img src="https://images.unsplash.com/photo-1490645935967-10de6ba17061?auto=format&fit=crop&w=1000&q=85" alt="Ausgewogene Mahlzeiten mit frischen Lebensmitteln"><div class="image-tile-copy"><h3>Ernährung, die in deinen Alltag passt</h3><p>Entdecke deine Mahlzeiten und Einkaufsliste.</p><button class="btn" onclick="showTab('today')">Mahlzeiten ansehen</button></div></div>
  <div class="span6 card image-tile"><img src="https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=1000&q=85" alt="Bewegung und Training auf einer Matte"><div class="image-tile-copy"><h3>Bewegung mit deinem Rhythmus</h3><p>Workouts passend zu Energie und Erholung.</p><button class="btn" onclick="showTab('today')">Workout ansehen</button></div></div>
@@ -261,7 +263,7 @@ main{margin-left:248px!important;padding-left:34px!important;padding-right:34px!
 <div class="span12 card"><h2>Dein Tagesplan</h2><button class="btn primary" onclick="showTab('today')">Heute öffnen →</button></div></div></section>
 <section id="today" class="panel"><div class="grid">
 <div class="span8"><div class="card"><div class="eyebrow" id="todayDate"></div><h1>Dein realistischer Tag.</h1><div class="actions day-switch"><button class="btn primary" id="showTodayBtn" onclick="renderToday(0)">Heute</button><button class="btn" id="showTomorrowBtn" onclick="renderToday(1)">Morgen</button></div><p id="todayIntro">Dein Plan richtet sich nach deinem Alltag und deiner heutigen Energie.</p><div class="actions"><button class="btn primary" onclick="showTab('checkin')">Tages-Check-in</button></div></div></div>
-<div class="span4"><div class="card"><div class="eyebrow">Aktuelles Gewicht</div><div class="stat"><span id="dashWeight">—</span> <span style="font-size:14px">kg</span></div><p id="dashGoal">Zielgewicht ergänzen</p><div class="bar"><i id="progressBar"></i></div></div></div>
+<div class="span4"><div class="card"><div class="eyebrow">Aktuelles Gewicht</div><div class="stat"><span id="todayWeight">—</span> <span style="font-size:14px">kg</span></div><p id="todayGoal">Zielgewicht ergänzen</p><div class="bar"><i id="todayProgressBar"></i></div></div></div>
 <div class="span6"><div class="card"><h2>Dein Tagesablauf</h2><div id="schedule"></div></div></div>
 <div class="span6"><div class="card"><h2>Deine Mahlzeiten</h2><div class="today-photo meal-photo"></div><div id="meals"></div></div></div>
 <div class="span12"><div class="card"><h2 id="workoutHeading">Bewegung heute</h2><div class="today-photo workout-photo"></div><div id="workout"></div><p class="small">Ausgewählte YouTube-Videos werden direkt eingebettet. Zum Abspielen ist eine Internetverbindung erforderlich.</p></div></div>
@@ -599,7 +601,7 @@ function renderToday(offset=0){
  document.getElementById('todayDate').textContent=(offset?'Morgen · ':'Heute · ')+date.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'});
  document.getElementById('showTodayBtn').classList.toggle('primary',offset===0);document.getElementById('showTomorrowBtn').classList.toggle('primary',offset===1);
  document.getElementById('workoutHeading').textContent=offset?'Bewegung morgen':'Bewegung heute';
- let w=+(data.weight||80),g=+(data.goal||60);document.getElementById('dashWeight').textContent=w.toFixed(1);document.getElementById('dashGoal').textContent='Ziel: '+g+' kg';let p=Math.max(0,Math.min(100,((w-g)/(w-g+1))*100));document.getElementById('progressBar').style.width=p+'%';
+ let w=Number(data.weight),g=Number(data.goal);const weightEl=document.getElementById('todayWeight'),goalEl=document.getElementById('todayGoal'),barEl=document.getElementById('todayProgressBar');if(weightEl)weightEl.textContent=Number.isFinite(w)&&w>0?w.toFixed(1).replace('.',','):'—';if(goalEl)goalEl.textContent=Number.isFinite(g)&&g>0?'Ziel: '+g.toFixed(1).replace('.',',')+' kg':'Zielgewicht im Profil ergänzen';let p=Number.isFinite(w)&&Number.isFinite(g)&&w>g?Math.max(0,Math.min(100,((w-g)/Math.max(w-g,1))*100)):0;if(barEl)barEl.style.width=p+'%';
  const savedCheckin=data.checkin&&data.checkin.date===todayKey?data.checkin:null;
  const c=offset===0?savedCheckin:savedCheckin;
  const shift=shiftForDate(date), hours=shiftHours(shift), low=c&&(c.health==='ill'||c.health==='symptoms'||c.energy<=3||c.workload==='high'||c.health==='tired');
@@ -664,7 +666,7 @@ function clearMealOverride(dateKey,index){if(data.mealOverrides)delete data.meal
 function resetChecks(){document.querySelectorAll('#shoppingList input[type=checkbox]').forEach(x=>x.checked=false)}
 function addWeight(){let d=val('logDate')||localDate(new Date()),w=+val('logWeight');if(!w)return;data.history=data.history||[];data.history.push({date:d,weight:w});data.history.sort((a,b)=>a.date.localeCompare(b.date));data.weight=w;save();set('weight',w);renderAll();renderProgressCharts()}
 function renderHistory(){let h=data.history||[];document.getElementById('weightHistory').innerHTML=h.length?h.slice().reverse().map(x=>`<div class="item">${x.date} — <b>${x.weight.toFixed(1)} kg</b></div>`).join(''):'<p>Noch keine Gewichtseinträge.</p>'}
-function renderAll(){renderToday();renderWeek();renderHistory()}
+function renderAll(){renderToday();renderWeek();renderHistory();if(typeof renderDashboardGoals==='function')renderDashboardGoals();}
 set('logDate',localDate(new Date()));loadProfile();renderShopping();renderAll();
 setInterval(()=>{const nowKey=localDate(new Date());if(nowKey!==lastRenderedDate){lastRenderedDate=nowKey;renderToday(activeDayOffset);}},60000);
 
@@ -793,6 +795,18 @@ const BALANCE_GOALS=[
 function goalEscape(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function goalProfile(){data.goalProfile=data.goalProfile||{selected:[],history:[],feedback:[]};data.goalProfile.selected=data.goalProfile.selected||[];data.goalProfile.history=data.goalProfile.history||[];data.goalProfile.feedback=data.goalProfile.feedback||[];return data.goalProfile;}
 function goalById(id){return BALANCE_GOALS.find(g=>g.id===id);}
+function renderDashboardGoals(){
+ const root=document.getElementById('dashboardGoals');if(!root)return;
+ const p=goalProfile(),selected=p.selected||[];
+ if(!selected.length){root.innerHTML='<p class="muted">Noch keine Ziele ausgewählt. Wähle sie unter „Meine Ziele“ aus.</p>';return;}
+ root.innerHTML='<div class="dashboard-goal-grid">'+selected.map((x,i)=>{
+  const g=goalById(x.id);if(!g)return '';
+  const priority=x.priority==='primary'?'Hauptziel':'Nebenziel';
+  const base=x.baseline?'<span class="muted">Ausgang: '+goalEscape(x.baseline)+' '+goalEscape(x.unit||g.unit)+'</span>':'';
+  const target=x.target?'<span class="muted">Zielwert: '+goalEscape(x.target)+' '+goalEscape(x.unit||g.unit)+'</span>':'';
+  return '<article class="dashboard-goal"><div class="row"><b>'+goalEscape(g.name)+'</b><span class="pill">'+priority+'</span></div><p>'+goalEscape(g.metric)+'</p><div class="dashboard-goal-values">'+base+target+'</div><p class="small">Rhythmus: '+goalEscape(g.frequency)+'</p></article>';
+ }).join('')+'</div>';
+}
 function renderGoalCatalog(){
  const p=goalProfile(),selected=new Set(p.selected.map(x=>x.id));
  const cats=[...new Set(BALANCE_GOALS.map(g=>g.cat))];
@@ -803,7 +817,7 @@ function toggleGoalSelection(id,on){
  if(on&&!old)p.selected.push({id,priority:p.selected.length?'secondary':'primary',baseline:'',target:'',unit:goalById(id)?.unit||''});
  if(!on)p.selected=p.selected.filter(x=>x.id!==id);
  if(p.selected.length&&!p.selected.some(x=>x.priority==='primary'))p.selected[0].priority='primary';
- renderActiveGoals();renderGoalRecommendations();renderGoalLearning();
+ renderActiveGoals();renderGoalRecommendations();renderGoalLearning();renderDashboardGoals();
 }
 function renderActiveGoals(){
  const p=goalProfile(),root=document.getElementById('activeGoals');
@@ -815,7 +829,7 @@ function saveGoalProfile(){
  const p=goalProfile();
  p.selected.forEach(x=>{const b=document.querySelector('[data-goal-base="'+x.id+'"]'),t=document.querySelector('[data-goal-target="'+x.id+'"]'),pr=document.querySelector('[data-goal-priority="'+x.id+'"]');if(b)x.baseline=b.value.trim();if(t)x.target=t.value.trim();if(pr)x.priority=pr.value;});
  if(p.selected.length&&!p.selected.some(x=>x.priority==='primary'))p.selected[0].priority='primary';
- p.updatedAt=new Date().toISOString();save();document.getElementById('goalSaveStatus').textContent='Ziele gespeichert.';renderGoalRecommendations();renderGoalLearning();renderGoalProgressForm();
+ p.updatedAt=new Date().toISOString();save();document.getElementById('goalSaveStatus').textContent='Ziele gespeichert.';renderGoalRecommendations();renderGoalLearning();renderGoalProgressForm();renderDashboardGoals();
 }
 function goalContext(){
  const c=data.checkin||{},level=(c.health==='ill'||c.health==='symptoms')?'recovery':(c.health==='tired'||c.energy<=4||c.workload==='high')?'minimum':'standard';
