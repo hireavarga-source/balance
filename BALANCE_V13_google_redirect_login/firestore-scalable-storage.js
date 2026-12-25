@@ -124,7 +124,7 @@
     status(localStorage.getItem('balanceCloudEnabled')==='1'?'Angemeldet · skalierbare Cloud-Sicherung aktiv.':'Angemeldet · Wähle einmal „Lokale Daten in die Cloud speichern“ oder lade deine vorhandene Sicherung.');
    }else status('Nicht angemeldet. Deine Daten bleiben lokal auf diesem Gerät.');
   });
-  window.balanceUploadCloud=()=>upload(false);
+  window.balanceUploadCloud=()=>upload(true);
   window.balanceDownloadCloud=download;
   const uploadBtn=document.getElementById('cloudUploadBtn');
   if(uploadBtn)uploadBtn.onclick=()=>upload(true);

@@ -125,7 +125,7 @@ p,.muted{color:var(--muted)}
 <section id="shopping" class="panel"><div class="card"><div class="eyebrow">Wöchentlich einkaufen</div><h1>Einkaufsliste</h1><p>Diese Liste wird aus den aktuell geplanten Wochenmahlzeiten erstellt. Mengen sind Planungswerte für eine Person und können angepasst werden.</p><div id="shoppingList"></div><div class="actions"><button class="btn" onclick="window.print()">Drucken</button><button class="btn" onclick="resetChecks()">Häkchen zurücksetzen</button></div></div></section>
 <section id="progress" class="panel"><div class="card"><div class="eyebrow">Deine Entwicklung</div><h1>Fortschritt dokumentieren</h1><div class="grid"><div class="span4"><label>Gewicht heute (kg)</label><input id="logWeight" type="number" step=".1"></div><div class="span4"><label>Datum</label><input id="logDate" type="date"></div><div class="span4" style="display:flex;align-items:end"><button class="btn primary" onclick="addWeight()">Eintrag speichern</button></div><div class="span12"><div id="weightHistory"></div></div></div>
 <div class="item"><div class="row" style="justify-content:space-between;align-items:center"><div><h2>Parameter im Zeitverlauf</h2><p>Vergleiche deine Entwicklung über mehrere Wochen. Es werden nur tatsächlich gespeicherte Messwerte angezeigt.</p></div><div style="min-width:145px"><label for="progressRange">Zeitraum</label><select id="progressRange" onchange="renderProgressCharts()"><option value="7">7 Tage</option><option value="30" selected>30 Tage</option><option value="90">90 Tage</option><option value="all">Gesamter Verlauf</option></select></div></div><div id="progressCharts" class="grid"></div></div>
-<div class="item"><h2>Dein Datenarchiv</h2><p>Deine Tagesdaten werden lokal im Browser gespeichert und zusätzlich in einer separaten IndexedDB-Sicherung gespiegelt. Exportiere regelmäßig eine Datei als externe Sicherung.</p><p id="storageStatus" class="notice" aria-live="polite">Speicherstatus wird geprüft …</p><div class="actions"><button class="btn" onclick="exportBalanceData()">Daten exportieren</button><div><label for="importBalanceFile">Sicherung importieren (JSON)</label><input id="importBalanceFile" type="file" accept="application/json,.json" onchange="importBalanceData(event)"></div></div></div><div class="item"><h2>Verlauf der letzten Tage</h2><div id="progressTimeline"></div></div></div></section>
+<div class="item"><h2>Dein Datenarchiv</h2><p>Deine Tagesdaten werden lokal im Browser und zusätzlich in einer separaten IndexedDB-Sicherung gespeichert. Nach dem Import einer Sicherungsdatei werden die Daten lokal wiederhergestellt. Wenn du angemeldet bist, kannst du sie anschließend direkt in deine Cloud-Sicherung übertragen.</p><p id="storageStatus" class="notice" aria-live="polite">Speicherstatus wird geprüft …</p><div class="actions"><button class="btn" onclick="exportBalanceData()">Daten exportieren</button><div><label for="importBalanceFile">Sicherung importieren (JSON)</label><input id="importBalanceFile" type="file" accept="application/json,.json" onchange="importBalanceData(event)"></div></div></div><div class="item"><h2>Verlauf der letzten Tage</h2><div id="progressTimeline"></div></div></div></section>
 
 <section id="adaptive" class="panel">
  <div class="card">
@@ -258,7 +258,7 @@ async function importBalanceData(event){
   const parsed=JSON.parse(await file.text());
   if(parsed.app!=='BALANCE'||!parsed.data||typeof parsed.data!=='object'||Array.isArray(parsed.data))throw Error('Keine gültige BALANCE-Sicherung');
   const incoming=parsed.data;
-  if(!confirm('Sicherung vom '+(parsed.exportedAt||'unbekannt')+' zusammenführen? Vorhandene Einträge haben bei Konflikten Vorrang. Bitte vorher aktuellen Stand exportieren.'))return;
+  if(!confirm('BALANCE-Sicherung vom '+(parsed.exportedAt||'unbekannt')+' importieren? Vorhandene lokale Werte haben bei Konflikten Vorrang. Der aktuelle Stand wird vorher separat gesichert.'))return;
   const merge=(a,b)=>{
    if(a===undefined||a===null)return b;
    if(b===undefined||b===null)return a;
@@ -273,12 +273,20 @@ async function importBalanceData(event){
    }
    return a;
   };
-  const merged=merge(data,incoming);
-  if(Array.isArray(merged.checkinHistory)){const seen=new Set();merged.checkinHistory=merged.checkinHistory.filter(x=>{if(!x.date)return true;if(seen.has(x.date))return false;seen.add(x.date);return true;});}
+  const hasLocalHistory=Object.keys(data.progressHistory||{}).length>0||(data.history||[]).length>0||(data.checkinHistory||[]).length>0||Object.keys(data.mealLog||{}).length>0||(data.experiments||[]).length>0;
+  const merged=hasLocalHistory?merge(data,incoming):incoming;
   const before=JSON.stringify(data);
   localStorage.setItem('balanceBeforeImport',before);
-  data=merged;save();loadProfile();renderAll();renderAdaptive();generateInsights();renderExperiments();renderShopping();
-  alert('Sicherung zusammengeführt. Vorheriger Stand wurde zusätzlich lokal gesichert. Bitte Verlauf prüfen und erneut exportieren.');
+  data=merged;
+  save();loadProfile();renderAll();renderAdaptive();generateInsights();renderExperiments();renderShopping();
+  await new Promise(resolve=>setTimeout(resolve,300));
+  if(typeof writeDurableSnapshot==='function')await writeDurableSnapshot(data);
+  if(typeof window.balanceUploadCloud==='function'&&window.firebase&&firebase.auth().currentUser){
+   const cloudResult=await window.balanceUploadCloud();
+   alert('Sicherung importiert und lokal gespeichert. Die Cloud-Sicherung wurde gestartet bzw. aktualisiert. Bitte den Status im Konto-Bereich prüfen.');
+  }else{
+   alert('Sicherung importiert und lokal gespeichert. Melde dich mit Google an und wähle anschließend „Lokale Daten in die Cloud speichern“, damit die Daten auch auf anderen Geräten verfügbar sind.');
+  }
  }catch(e){alert('Import nicht möglich: '+e.message)}finally{input.value='';}
 }
 function buildShifts(){document.getElementById('shifts').innerHTML=days.map((d,i)=>`<div class="span4"><label>${d}</label><input id="shift${i}" placeholder="z. B. 08:00–16:00"></div>`).join('')}
