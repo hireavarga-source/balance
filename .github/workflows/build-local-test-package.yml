@@ -1,0 +1,28 @@
+name: Build BALANCE local test package
+on:
+  push:
+    branches: [test]
+    paths:
+      - 'BALANCE_V13_google_redirect_login/**'
+      - '.github/workflows/build-local-test-package.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out test branch
+        uses: actions/checkout@v4
+        with:
+          ref: test
+      - name: Create ZIP
+        run: |
+          cd BALANCE_V13_google_redirect_login
+          zip -r ../BALANCE-test-local.zip .
+      - name: Upload package
+        uses: actions/upload-artifact@v4
+        with:
+          name: BALANCE-test-local
+          path: BALANCE-test-local.zip
+          retention-days: 7

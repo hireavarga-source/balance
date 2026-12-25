@@ -57,8 +57,7 @@
   const now=Date.now();
   if(!force&&now-lastUploadAt<30000)return;
   const payload=JSON.parse(JSON.stringify(window.data||data||{}));
-  const meaningful=Object.keys(payload.progressHistory||{}).length|| (payload.history||[]).length || (payload.checkinHistory||[]).length || Object.keys(payload.mealLog||{}).length || (payload.experiments||[]).length;
-  if(!meaningful){status('Upload blockiert: keine Verlaufsdaten vorhanden.');return;}
+  if(!Object.keys(payload).length){status('Upload blockiert: Es sind noch keine BALANCE-Daten vorhanden.');return;}
   if(force&&!confirm('Lokale Daten als neue Cloud-Sicherung speichern? Vorherige Sicherungen bleiben erhalten.'))return;
   const serialized=JSON.stringify(payload),hash=hashPayload(serialized);
   if(!force&&hash===lastPayloadHash)return;
