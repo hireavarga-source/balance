@@ -111,7 +111,8 @@ nav#tabs:before{content:"BALANCE";display:block;color:#f0f8f2;font-size:21px;fon
 nav#tabs:after{content:"SELF MANAGEMENT";display:block;order:99;color:#71877a;font-size:10px;letter-spacing:.2em;font-weight:800;padding:18px 13px}
 nav#tabs button{width:100%;text-align:left;display:flex;align-items:center;gap:13px;border:1px solid transparent;background:transparent;color:#9eafa4;padding:12px 13px;border-radius:13px;font-size:13px;font-weight:650;transition:.18s}
 nav#tabs button:before{display:inline-flex;width:23px;justify-content:center;font-size:17px;opacity:.9}
-nav#tabs button[data-tab="today"]:before{content:"⌂"}
+nav#tabs button[data-tab="today"]:before{content:"◷"}
+nav#tabs button[data-tab="dashboard"]:before{content:"⌂"}
 nav#tabs button[data-tab="week"]:before{content:"▦"}
 nav#tabs button[data-tab="checkin"]:before{content:"◉"}
 nav#tabs button[data-tab="profile"]:before{content:"◎"}
@@ -210,7 +211,12 @@ main{margin-left:248px!important;padding-left:34px!important;padding-right:34px!
 }
 </style>
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#263b32"><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}));}</script>
-</head>
+<style>
+.today-photo{height:clamp(150px,22vw,280px);border-radius:16px;margin:12px 0 18px;background-size:cover;background-position:center}
+.meal-photo{background-image:url('https://images.unsplash.com/photo-1490645935967-10de6ba17061?auto=format&fit=crop&w=1000&q=85');background-color:#294234}
+.workout-photo{background-image:url('https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=1200&q=85');background-color:#263d36}
+#today .card{border-color:#28443a}
+</style></head>
 <body>
 <header><div><div class="brand">Mein Balance-Plan</div><div class="sub">Ernährung · Bewegung · Alltag · Regeneration</div></div><div class="sub">Private Version · Daten bleiben in diesem Browser</div></header>
 <main>
@@ -221,9 +227,9 @@ main{margin-left:248px!important;padding-left:34px!important;padding-right:34px!
  <p class="small">Beim ersten Anmelden werden lokale und Cloud-Daten nicht automatisch überschrieben. Du entscheidest ausdrücklich, welche Daten geladen oder hochgeladen werden.</p>
 </section>
 <nav id="tabs">
-<button class="active" data-tab="today">Heute</button><button data-tab="week">Wochenplan</button><button data-tab="checkin">Check-in</button><button data-tab="profile">Mein Profil</button><button data-tab="shopping">Einkauf</button><button data-tab="progress">Fortschritt</button><button data-tab="adaptive">Tagesplan & Feedback</button><button data-tab="discovery">Self Discovery</button><button data-tab="goalEngine">Meine Ziele</button><button data-tab="scale">Körperanalyse</button>
+<button class="active" data-tab="dashboard">Dashboard</button><button data-tab="today">Heute</button><button data-tab="week">Wochenplan</button><button data-tab="checkin">Check-in</button><button data-tab="profile">Mein Profil</button><button data-tab="shopping">Einkauf</button><button data-tab="progress">Fortschritt</button><button data-tab="adaptive">Tagesplan & Feedback</button><button data-tab="discovery">Self Discovery</button><button data-tab="goalEngine">Meine Ziele</button><button data-tab="scale">Körperanalyse</button>
 </nav>
-<section id="today" class="panel active">
+<section id="dashboard" class="panel active">
 <div class="grid">
 <div class="dashboard-top">
  <div class="card score-card">
@@ -239,14 +245,16 @@ main{margin-left:248px!important;padding-left:34px!important;padding-right:34px!
  <div class="card kpi-card"><div class="kpi-label">Aktive Ziele</div><div class="kpi-value" id="dashGoals">—</div><div class="kpi-foot">Deine Prioritäten</div></div>
 </div>
 <div class="grid" style="grid-column:span 12">
- <div class="span6 card image-tile"><img src="https://images.unsplash.com/photo-1490645935967-10de6ba17061?auto=format&fit=crop&w=1000&q=85" alt="Ausgewogene Mahlzeiten mit frischen Lebensmitteln"><div class="image-tile-copy"><h3>Ernährung, die in deinen Alltag passt</h3><p>Entdecke deine Mahlzeiten und Einkaufsliste.</p><button class="btn" onclick="showTab('shopping')">Zum Einkauf</button></div></div>
- <div class="span6 card image-tile"><img src="https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=1000&q=85" alt="Bewegung und Training auf einer Matte"><div class="image-tile-copy"><h3>Bewegung mit deinem Rhythmus</h3><p>Workouts passend zu Energie und Erholung.</p><button class="btn" onclick="showTab('adaptive')">Tagesplan öffnen</button></div></div>
+ <div class="span6 card image-tile"><img src="https://images.unsplash.com/photo-1490645935967-10de6ba17061?auto=format&fit=crop&w=1000&q=85" alt="Ausgewogene Mahlzeiten mit frischen Lebensmitteln"><div class="image-tile-copy"><h3>Ernährung, die in deinen Alltag passt</h3><p>Entdecke deine Mahlzeiten und Einkaufsliste.</p><button class="btn" onclick="showTab('today')">Mahlzeiten ansehen</button></div></div>
+ <div class="span6 card image-tile"><img src="https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=1000&q=85" alt="Bewegung und Training auf einer Matte"><div class="image-tile-copy"><h3>Bewegung mit deinem Rhythmus</h3><p>Workouts passend zu Energie und Erholung.</p><button class="btn" onclick="showTab('today')">Workout ansehen</button></div></div>
 </div>
+<div class="span12 card"><h2>Dein Tagesplan</h2><button class="btn primary" onclick="showTab('today')">Heute öffnen →</button></div></div></section>
+<section id="today" class="panel"><div class="grid">
 <div class="span8"><div class="card"><div class="eyebrow" id="todayDate"></div><h1>Dein realistischer Tag.</h1><div class="actions day-switch"><button class="btn primary" id="showTodayBtn" onclick="renderToday(0)">Heute</button><button class="btn" id="showTomorrowBtn" onclick="renderToday(1)">Morgen</button></div><p id="todayIntro">Dein Plan richtet sich nach deinem Alltag und deiner heutigen Energie.</p><div class="actions"><button class="btn primary" onclick="showTab('checkin')">Tages-Check-in</button><button class="btn" onclick="showTab('week')">Wochenplan ansehen</button></div></div></div>
 <div class="span4"><div class="card"><div class="eyebrow">Aktuelles Gewicht</div><div class="stat"><span id="dashWeight">—</span> <span style="font-size:14px">kg</span></div><p id="dashGoal">Zielgewicht ergänzen</p><div class="bar"><i id="progressBar"></i></div></div></div>
 <div class="span6"><div class="card"><h2>Dein Tagesablauf</h2><div id="schedule"></div></div></div>
-<div class="span6"><div class="card"><h2>Deine Mahlzeiten</h2><div id="meals"></div></div></div>
-<div class="span12"><div class="card"><h2 id="workoutHeading">Bewegung heute</h2><div id="workout"></div><p class="small">Ausgewählte YouTube-Videos werden direkt eingebettet. Zum Abspielen ist eine Internetverbindung erforderlich.</p></div></div>
+<div class="span6"><div class="card"><h2>Deine Mahlzeiten</h2><div class="today-photo meal-photo"></div><div id="meals"></div></div></div>
+<div class="span12"><div class="card"><h2 id="workoutHeading">Bewegung heute</h2><div class="today-photo workout-photo"></div><div id="workout"></div><p class="small">Ausgewählte YouTube-Videos werden direkt eingebettet. Zum Abspielen ist eine Internetverbindung erforderlich.</p></div></div>
 </div></section>
 <section id="week" class="panel"><div class="card"><div class="eyebrow">Deine Woche</div><h1>Wochenplan</h1><p>Trage zuerst deine Schichten im Profil ein. Der Plan ist ein editierbarer Startpunkt, kein starrer Auftrag.</p><div id="weekPlan"></div>
 <div class="ocr-box">
@@ -406,7 +414,7 @@ function rateMeal(i,kind){const menu=(data.currentMenu&&data.currentMenu.menu)||
 let data=JSON.parse(localStorage.getItem('balanceApp')||'{}');
 function val(id){return document.getElementById(id).value}
 function set(id,v){if(v!==undefined&&document.getElementById(id))document.getElementById(id).value=v}
-function showTab(id){document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));if(id==='today')renderToday()}
+function showTab(id){document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));if(id==='today'||id==='dashboard')renderToday()}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
 const BALANCE_DB='balance-app-v10';
 const BALANCE_STORE='snapshots';
