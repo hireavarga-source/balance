@@ -220,12 +220,21 @@ main{margin-left:248px!important;padding-left:34px!important;padding-right:34px!
 <body>
 <header><div><div class="brand">Mein Balance-Plan</div><div class="sub">Ernährung · Bewegung · Alltag · Regeneration</div></div><div class="sub">Private Version · Daten bleiben in diesem Browser</div></header>
 <main>
-<section class="card" id="cloudAccountCard" style="margin-bottom:16px;border:1px solid #53675b">
- <div class="eyebrow">Konto & Datensicherung</div><h2>Google-Konto und Cloud-Synchronisierung</h2>
+<details id="accountCorner"><summary>⚙ Konto &amp; Cloud</summary><section class="card" id="cloudAccountCard">
+ <h2>Konto &amp; Datensicherung</h2>
  <p id="cloudStatus" class="small">Noch nicht angemeldet. Deine bisherigen Daten bleiben zunächst lokal auf diesem Gerät.</p>
  <div id="signedOutActions" class="actions"><button class="btn primary" id="googleSignInBtn" type="button" onclick="balanceGoogleSignIn()">Mit Google anmelden</button></div><div id="signedInActions" class="actions" hidden><button class="btn primary" id="cloudUploadBtn" type="button" onclick="balanceUploadCloud()">Lokale Daten in die Cloud speichern</button><button class="btn" id="cloudDownloadBtn" type="button" onclick="balanceDownloadCloud()">Cloud-Daten auf dieses Gerät laden</button><button class="btn" id="googleSignOutBtn" type="button" onclick="balanceGoogleSignOut()">Abmelden</button></div>
  <p class="small">Beim ersten Anmelden werden lokale und Cloud-Daten nicht automatisch überschrieben. Du entscheidest ausdrücklich, welche Daten geladen oder hochgeladen werden.</p>
-</section>
+</section></details>
+<style>
+#accountCorner{position:fixed;right:20px;bottom:20px;z-index:1000;color:#e5f4eb}
+#accountCorner>summary{cursor:pointer;list-style:none;background:#20382c;border:1px solid #547461;border-radius:24px;padding:10px 16px;font-size:13px;font-weight:600;box-shadow:0 4px 18px #0005}
+#accountCorner>summary::-webkit-details-marker{display:none}
+#accountCorner #cloudAccountCard{position:absolute;bottom:48px;right:0;width:min(360px,calc(100vw - 40px));max-height:70vh;overflow:auto;box-sizing:border-box;margin:0;padding:16px;border:1px solid #53675b;background:#17251e;box-shadow:0 8px 32px #0007}
+#accountCorner h2{font-size:17px}
+#accountCorner .actions{gap:8px;flex-wrap:wrap}
+#accountCorner [hidden]{display:none!important}
+</style>
 <nav id="tabs">
 <button class="active" data-tab="dashboard">Dashboard</button><button data-tab="today">Heute</button><button data-tab="checkin">Check-in</button><button data-tab="progress">Fortschritt</button><button data-tab="shopping">Einkauf</button>
 <button data-tab="week">Wochenplan</button><button data-tab="profile">Mein Profil</button><button data-tab="discovery">Self Discovery</button><button data-tab="goalEngine">Meine Ziele</button><button data-tab="scale">Körperanalyse</button>
