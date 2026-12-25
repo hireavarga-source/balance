@@ -273,7 +273,8 @@ async function importBalanceData(event){
    }
    return a;
   };
-  const merged=merge(data,incoming);
+  const hasLocalHistory=Object.keys(data.progressHistory||{}).length>0||(data.history||[]).length>0||(data.checkinHistory||[]).length>0||Object.keys(data.mealLog||{}).length>0||(data.experiments||[]).length>0;
+  const merged=hasLocalHistory?merge(data,incoming):incoming;
   const before=JSON.stringify(data);
   localStorage.setItem('balanceBeforeImport',before);
   data=merged;
