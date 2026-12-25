@@ -359,6 +359,12 @@ function workoutForDay(d,shift,checkin){
  const prefs=(data.sportPrefs||'').toLowerCase();
  if(prefs.includes('kraft')&& !longShift) choice=options[1];
  if(prefs.includes('walking')||prefs.includes('spazier')) choice=options[0];
+ const ratings=Object.values(data.workoutRatings||{}).filter(x=>x && x.title);
+ if(ratings.length){
+  const score=o=>{const rs=ratings.filter(x=>x.title===o.title);return rs.length?rs.reduce((sum,x)=>sum+(Number(x.like)-3)+(x.repeat==='yes'?1:x.repeat==='no'?-1:0),0)/rs.length:0};
+  const ranked=options.map(o=>({o,score:score(o)+(o===choice?0.25:0)})).sort((a,b)=>b.score-a.score);
+  choice=ranked[0].o;
+ }
  const extra=checkin&&checkin.energy<=5?' Wähle eine kürzere Variante und beende die Einheit, wenn du dich unwohl fühlst.':'';
  return {...choice,detail:choice.detail+extra};
 }
@@ -395,7 +401,15 @@ function renderToday(offset=0){
  save();renderShopping();
  const rec=workoutForDay(date,shift,c);
  const video=rec.videoId?`<div class="video-wrap"><iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/${rec.videoId}?playsinline=1&rel=0&iv_load_policy=3&fs=1" title="${rec.videoTitle}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>`:'';
- document.getElementById('workout').innerHTML=`<p><b>${rec.title}</b></p><p>${rec.detail}</p>${video}<p class="small">${shift?'Berücksichtigt: Arbeitszeit '+shift+(hours>=6?' (längere Schicht)':''):'Keine Arbeitszeit für diesen Wochentag gespeichert.'}</p>`;
+ window.balanceWorkoutRate=(like,repeat,effort)=>{
+  if(offset!==0)return;
+  data.workoutRatings=data.workoutRatings||{};
+  data.workoutRatings[dateKey]={title:rec.title,like,repeat,effort,date:dateKey};
+  save();renderToday(offset);
+ };
+ const rating=data.workoutRatings?.[dateKey];
+ const ratingUI=offset===0?`<div class="item"><b>Workout bewerten</b><p class="small">Wie gut hat dir dieses Workout gefallen?</p><div class="actions">${[1,2,3,4,5].map(n=>`<button class="btn ${rating?.like===n?'primary':''}" type="button" onclick="balanceWorkoutRate(${n},'${rating?.repeat||''}','${rating?.effort||''}')">${n}</button>`).join('')}</div><p class="small">Würdest du es wiederholen?</p><div class="actions"><button class="btn" type="button" onclick="balanceWorkoutRate(${rating?.like||3},'yes','${rating?.effort||''}')">Ja</button><button class="btn" type="button" onclick="balanceWorkoutRate(${rating?.like||3},'no','${rating?.effort||''}')">Nein</button></div><p class="small">Belastung</p><div class="actions">${['leicht','passend','zu schwer'].map(v=>`<button class="btn" type="button" onclick="balanceWorkoutRate(${rating?.like||3},'${rating?.repeat||''}','${v}')">${v}</button>`).join('')}</div>${rating?'<p class="small">Bewertung gespeichert: '+rating.like+'/5 · '+(rating.repeat||'')+' · '+(rating.effort||'')+'</p>':''}</div>`:'';
+ document.getElementById('workout').innerHTML=`<p><b>${rec.title}</b></p><p>${rec.detail}</p>${video}${ratingUI}<p class="small">${shift?'Berücksichtigt: Arbeitszeit '+shift+(hours>=6?' (längere Schicht)':''):'Keine Arbeitszeit für diesen Wochentag gespeichert.'}</p>`;
 }
 function renderWeek(){document.getElementById('weekPlan').innerHTML=days.map((d,i)=>`<div class="item"><h3>${d} ${((data.shifts||[])[i])?'<span class="pill">Arbeit '+data.shifts[i]+'</span>':'<span class="pill">Flexibler Tag</span>'}</h3><div class="muted">${i%2===0?'Moderate Bewegung oder Krafttraining':'Walking, Mobilität oder Erholung'} · Mahlzeiten aus deinem Basisplan · Einkauf und Vorbereitung nach Zeitfenster</div></div>`).join('')}
 function renderShopping(){
