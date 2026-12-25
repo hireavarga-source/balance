@@ -96,6 +96,81 @@ footer{color:#899a90}
 button:focus-visible{outline:2px solid #54e6a3;outline-offset:3px}
 @media(max-width:760px){main{padding-left:12px;padding-right:12px;margin-top:16px}nav#tabs{margin-left:-4px;margin-right:-4px}.card{padding:16px}header{padding:18px 16px}}
 
+
+/* BALANCE premium dashboard + left navigation */
+:root{--ink:#eef5f0;--muted:#9aaba1;--cream:#0b120f;--paper:#121d17;--line:#26382d;--green:#39d98a;--sage:#183326;--gold:#e4c47d;--shadow:0 16px 42px rgba(0,0,0,.22)}
+html{scroll-behavior:smooth}
+body{background:radial-gradient(ellipse at 75% -10%,#1d3b2b 0%,#0b120f 48%);color:var(--ink);min-height:100vh}
+header{margin-left:248px;padding:22px 34px;background:rgba(12,20,15,.78);border-bottom:1px solid #26382d;backdrop-filter:blur(16px);position:relative;z-index:5}
+header .brand{font-size:22px;letter-spacing:.04em}
+header .brand:before{content:"●";color:#39d98a;margin-right:10px;font-size:15px;vertical-align:3px}
+header .sub{color:#91a99a}
+main{max-width:none;margin:0 0 0 248px;padding:28px 34px 60px}
+nav#tabs{position:fixed;z-index:20;left:0;top:0;bottom:0;width:248px;margin:0;padding:26px 15px 20px;background:linear-gradient(180deg,#101b15 0%,#0c1410 100%);border-right:1px solid #26382d;display:flex;flex-direction:column;flex-wrap:nowrap;gap:7px;overflow-y:auto}
+nav#tabs:before{content:"BALANCE";display:block;color:#f0f8f2;font-size:21px;font-weight:850;letter-spacing:.12em;padding:8px 13px 3px}
+nav#tabs:after{content:"SELF MANAGEMENT";display:block;order:99;color:#71877a;font-size:10px;letter-spacing:.2em;font-weight:800;padding:18px 13px}
+nav#tabs button{width:100%;text-align:left;display:flex;align-items:center;gap:13px;border:1px solid transparent;background:transparent;color:#9eafa4;padding:12px 13px;border-radius:13px;font-size:13px;font-weight:650;transition:.18s}
+nav#tabs button:before{display:inline-flex;width:23px;justify-content:center;font-size:17px;opacity:.9}
+nav#tabs button[data-tab="today"]:before{content:"⌂"}
+nav#tabs button[data-tab="week"]:before{content:"▦"}
+nav#tabs button[data-tab="checkin"]:before{content:"◉"}
+nav#tabs button[data-tab="profile"]:before{content:"◎"}
+nav#tabs button[data-tab="shopping"]:before{content:"▤"}
+nav#tabs button[data-tab="progress"]:before{content:"↗"}
+nav#tabs button[data-tab="adaptive"]:before{content:"◷"}
+nav#tabs button[data-tab="discovery"]:before{content:"✧"}
+nav#tabs button[data-tab="goalEngine"]:before{content:"◎"}
+nav#tabs button[data-tab="scale"]:before{content:"⌁"}
+nav#tabs button:hover{background:#17271d;color:#e8f4ec}
+nav#tabs button.active{background:linear-gradient(100deg,#1d5035,#173d2b);border-color:#2d6847;color:#eafff1;box-shadow:inset 3px 0 #45e394}
+.card{background:linear-gradient(145deg,#15221a,#111b15);border:1px solid #2a3d31;border-radius:20px;box-shadow:var(--shadow);padding:21px}
+h1,h2,h3{color:#eff8f1}
+p{color:var(--muted)}
+.eyebrow{color:#54df98}
+.stat{color:#f3fff6}
+input,select,textarea{background:#0d1711;color:#e8f2eb;border-color:#304638}
+input::placeholder,textarea::placeholder{color:#718478}
+.btn,nav button{font-family:inherit}
+.btn{background:#17251c;border-color:#304638;color:#dbe9df}
+.btn.primary,nav button.active{background:linear-gradient(110deg,#248653,#35bd79);border-color:#38c981;color:#04160c}
+.pill{background:#193c29;color:#8ef0b7}
+.notice{background:#302817;border-color:#57482a;color:#e8d6a8}
+.success{background:#173425;border-color:#286444;color:#a8eac2}
+.item{border-color:#2a3d31}
+.bar{background:#26382d}
+.bar>i{background:linear-gradient(90deg,#2cbd78,#8cf2b6)}
+.chart-card{background:#101a14;border-color:#2b4033}
+#cloudAccountCard{background:linear-gradient(120deg,#17291e,#121d17)!important;border-color:#355642!important}
+.dashboard-top{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1.4fr);gap:16px;grid-column:span 12}
+.score-card{position:relative;overflow:hidden;min-height:245px;background:radial-gradient(circle at 85% 20%,rgba(61,205,129,.2),transparent 36%),linear-gradient(140deg,#183d2a,#111c15);display:flex;align-items:center;gap:24px}
+.score-ring{width:148px;height:148px;flex:0 0 148px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#4ce39a var(--score-angle,0deg),#294434 0);position:relative}
+.score-ring:after{content:"";position:absolute;inset:10px;border-radius:50%;background:#13251a}
+.score-ring-inner{position:relative;z-index:1;text-align:center}
+.score-number{font-size:43px;line-height:1;font-weight:850;letter-spacing:-.06em;color:#f3fff6}
+.score-label{font-size:10px;letter-spacing:.14em;color:#9bb8a4;text-transform:uppercase;margin-top:6px}
+.score-copy{min-width:0}
+.score-copy h2{font-size:22px;margin-bottom:8px}
+.score-copy p{max-width:330px}
+.dashboard-visual{position:relative;overflow:hidden;min-height:245px;padding:0}
+.dashboard-visual img{width:100%;height:100%;min-height:245px;object-fit:cover;display:block;opacity:.82}
+.dashboard-visual:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,19,12,.82),rgba(8,19,12,.05) 90%),linear-gradient(0deg,rgba(8,19,12,.55),transparent 70%)}
+.visual-caption{position:absolute;z-index:1;left:22px;bottom:20px;max-width:75%}
+.visual-caption h2{font-size:21px;margin:0 0 4px}
+.visual-caption p{color:#d3e2d7;margin:0}
+.dashboard-kpis{grid-column:span 12;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.kpi-card{padding:16px 18px;min-width:0}
+.kpi-card .kpi-value{font-size:25px;font-weight:800;letter-spacing:-.04em;color:#f1fff5}
+.kpi-card .kpi-label{font-size:11px;color:#93a99a;text-transform:uppercase;letter-spacing:.09em}
+.kpi-card .kpi-foot{font-size:11px;color:#6fd69c;margin-top:4px}
+.image-tile{overflow:hidden;padding:0}
+.image-tile img{width:100%;height:140px;object-fit:cover;display:block}
+.image-tile .image-tile-copy{padding:14px 16px}
+.image-tile h3{margin:0 0 3px}
+footer{color:#718478}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #54e6a3;outline-offset:3px}
+@media(max-width:900px){header{margin-left:0;padding:16px 20px}main{margin-left:0;padding:18px 16px 80px}nav#tabs{position:sticky;top:0;bottom:auto;width:100%;height:auto;flex-direction:row;overflow-x:auto;padding:10px;background:#0e1812;border-right:0;border-bottom:1px solid #26382d;gap:6px}nav#tabs:before,nav#tabs:after{display:none}nav#tabs button{width:auto;min-width:max-content;padding:10px 12px}nav#tabs button:before{width:auto}.dashboard-top{grid-template-columns:1fr}.dashboard-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.score-card{flex-direction:column;align-items:flex-start;gap:14px}.score-ring{width:118px;height:118px;flex-basis:118px}.score-number{font-size:34px}.dashboard-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:16px}header .sub:last-child{display:none}}
+
 </style>
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#263b32"><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}));}</script>
 </head>
@@ -113,6 +188,23 @@ button:focus-visible{outline:2px solid #54e6a3;outline-offset:3px}
 </nav>
 <section id="today" class="panel active">
 <div class="grid">
+<div class="dashboard-top">
+ <div class="card score-card">
+  <div class="score-ring" id="balanceScoreRing" style="--score-angle:0deg"><div class="score-ring-inner"><div class="score-number" id="balanceScoreValue">—</div><div class="score-label">Balance Score</div></div></div>
+  <div class="score-copy"><div class="eyebrow">Dein persönlicher Überblick</div><h2 id="balanceScoreTitle">Dein Tag beginnt hier.</h2><p id="balanceScoreText">Check-in und Tagesfeedback helfen BALANCE, deinen Score sinnvoll zu berechnen.</p><div class="actions"><button class="btn primary" onclick="showTab('checkin')">Check-in starten</button><button class="btn" onclick="showTab('progress')">Fortschritt ansehen</button></div></div>
+ </div>
+ <div class="card dashboard-visual"><img src="https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=1400&q=85" alt="Person beim Fitnesstraining"><div class="visual-caption"><div class="eyebrow">BALANCE · YOUR JOURNEY</div><h2>Stärke entsteht durch Kontinuität.</h2><p>Kleine Schritte. Sichtbarer Fortschritt.</p></div></div>
+</div>
+<div class="dashboard-kpis">
+ <div class="card kpi-card"><div class="kpi-label">Aktuelles Gewicht</div><div class="kpi-value"><span id="dashWeight">—</span> <small>kg</small></div><div class="kpi-foot" id="dashGoal">Ziel ergänzen</div><div class="bar"><i id="progressBar"></i></div></div>
+ <div class="card kpi-card"><div class="kpi-label">Tagesenergie</div><div class="kpi-value" id="dashEnergy">—</div><div class="kpi-foot">Dein Check-in</div></div>
+ <div class="card kpi-card"><div class="kpi-label">Umgesetzte Schritte</div><div class="kpi-value" id="dashTasks">—</div><div class="kpi-foot">Heute dokumentiert</div></div>
+ <div class="card kpi-card"><div class="kpi-label">Aktive Ziele</div><div class="kpi-value" id="dashGoals">—</div><div class="kpi-foot">Deine Prioritäten</div></div>
+</div>
+<div class="grid" style="grid-column:span 12">
+ <div class="span6 card image-tile"><img src="https://images.unsplash.com/photo-1490645935967-10de6ba17061?auto=format&fit=crop&w=1000&q=85" alt="Ausgewogene Mahlzeiten mit frischen Lebensmitteln"><div class="image-tile-copy"><h3>Ernährung, die in deinen Alltag passt</h3><p>Entdecke deine Mahlzeiten und Einkaufsliste.</p><button class="btn" onclick="showTab('shopping')">Zum Einkauf</button></div></div>
+ <div class="span6 card image-tile"><img src="https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=1000&q=85" alt="Bewegung und Training auf einer Matte"><div class="image-tile-copy"><h3>Bewegung mit deinem Rhythmus</h3><p>Workouts passend zu Energie und Erholung.</p><button class="btn" onclick="showTab('adaptive')">Tagesplan öffnen</button></div></div>
+</div>
 <div class="span8"><div class="card"><div class="eyebrow" id="todayDate"></div><h1>Dein realistischer Tag.</h1><div class="actions day-switch"><button class="btn primary" id="showTodayBtn" onclick="renderToday(0)">Heute</button><button class="btn" id="showTomorrowBtn" onclick="renderToday(1)">Morgen</button></div><p id="todayIntro">Dein Plan richtet sich nach deinem Alltag und deiner heutigen Energie.</p><div class="actions"><button class="btn primary" onclick="showTab('checkin')">Tages-Check-in</button><button class="btn" onclick="showTab('week')">Wochenplan ansehen</button></div></div></div>
 <div class="span4"><div class="card"><div class="eyebrow">Aktuelles Gewicht</div><div class="stat"><span id="dashWeight">—</span> <span style="font-size:14px">kg</span></div><p id="dashGoal">Zielgewicht ergänzen</p><div class="bar"><i id="progressBar"></i></div></div></div>
 <div class="span6"><div class="card"><h2>Dein Tagesablauf</h2><div id="schedule"></div></div></div>
@@ -866,4 +958,46 @@ window.balanceGoogleSignOut=async function(){try{await auth.signOut();status('Du
 <script>window.balanceData=()=>data;</script>
 <script src="./editable-history-workouts.js"></script>
 <script src="./workout-tracking.js"></script>
+
+<script>
+(function(){
+ function balanceScore(){
+  const c=window.data&&data.checkin||null;
+  const r=window.data&&data.dailyRecords&&data.dailyRecords[localISODate()]||null;
+  const tasks=r&&r.tasks?Object.values(r.tasks):[];
+  const completed=tasks.filter(Boolean).length;
+  const total=tasks.length;
+  const activeGoals=(window.data&&data.goalEngine&&Array.isArray(data.goalEngine.selected))?data.goalEngine.selected.length:((window.data&&Array.isArray(data.goals))?data.goals.length:0);
+  const energy=Number(c&&c.energy);
+  const hasCheckin=!!(c&&c.date===localDate(new Date())&&Number.isFinite(energy)&&energy>0);
+  let score=null;
+  if(hasCheckin){
+   const energyScore=Math.max(0,Math.min(100,energy*10));
+   const taskScore=total?Math.round(completed/total*100):60;
+   const recoveryScore=(c.health==='ill'||c.health==='symptoms')?100:(c.health==='tired'?65:85);
+   score=Math.round(energyScore*.4+taskScore*.4+recoveryScore*.2);
+  }
+  const value=document.getElementById('balanceScoreValue');
+  if(!value)return;
+  value.textContent=score===null?'—':score;
+  document.getElementById('balanceScoreRing').style.setProperty('--score-angle',(score||0)*3.6+'deg');
+  document.getElementById('balanceScoreTitle').textContent=score===null?'Starte mit deinem Check-in':score>=80?'Du bist gut in Balance':score>=60?'Ein stabiler Tag':'Heute zählt dein eigenes Tempo';
+  document.getElementById('balanceScoreText').textContent=score===null?'Der Score kombiniert Tagesenergie (40 %), umgesetzte Schritte (40 %) und Erholungs-/Gesundheitskontext (20 %). Ohne Check-in wird kein Wert geschätzt.': 'Dein heutiger Balance Score: '+score+'/100. Er ist ein Orientierungssignal, keine Leistungsnote und keine medizinische Bewertung.';
+  document.getElementById('dashEnergy').textContent=hasCheckin?energy+'/10':'—';
+  document.getElementById('dashTasks').textContent=total?completed+'/'+total:'—';
+  document.getElementById('dashGoals').textContent=activeGoals||'—';
+ }
+ const oldRenderAll=window.renderAll;
+ if(typeof oldRenderAll==='function')window.renderAll=function(){oldRenderAll.apply(this,arguments);balanceScore()};
+ const oldSaveCheckin=window.saveCheckin;
+ if(typeof oldSaveCheckin==='function')window.saveCheckin=function(){oldSaveCheckin.apply(this,arguments);balanceScore()};
+ const oldToggleTask=window.toggleTask;
+ if(typeof oldToggleTask==='function')window.toggleTask=function(){oldToggleTask.apply(this,arguments);balanceScore()};
+ const oldSaveDayFeedback=window.saveDayFeedback;
+ if(typeof oldSaveDayFeedback==='function')window.saveDayFeedback=function(){oldSaveDayFeedback.apply(this,arguments);balanceScore()};
+ document.addEventListener('click',e=>{if(e.target.closest('#tabs button'))setTimeout(balanceScore,30)});
+ balanceScore();
+})();
+</script>
+
 </body></html>
