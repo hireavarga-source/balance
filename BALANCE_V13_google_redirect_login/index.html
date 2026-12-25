@@ -359,7 +359,7 @@ function workoutForDay(d,shift,checkin){
  const prefs=(data.sportPrefs||'').toLowerCase();
  if(prefs.includes('kraft')&& !longShift) choice=options[1];
  if(prefs.includes('walking')||prefs.includes('spazier')) choice=options[0];
- const ratings=Object.values(data.workoutRatings||{}).filter(x=>x && x.title);
+ const ratings=Object.values(data.workoutRatings||{}).filter(x=>x && x.title && x.date<localDate(d));
  if(ratings.length){
   const score=o=>{const rs=ratings.filter(x=>x.title===o.title);return rs.length?rs.reduce((sum,x)=>sum+(Number(x.like)-3)+(x.repeat==='yes'?1:x.repeat==='no'?-1:0),0)/rs.length:0};
   const ranked=options.map(o=>({o,score:score(o)+(o===choice?0.25:0)})).sort((a,b)=>b.score-a.score);
