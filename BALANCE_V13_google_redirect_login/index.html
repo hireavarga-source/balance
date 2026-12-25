@@ -57,6 +57,45 @@ p,.muted{color:var(--muted)}
 
 
 [hidden]{display:none!important}
+
+/* BALANCE premium dark refresh — presentation only; existing IDs and behaviour stay intact */
+:root{color-scheme:dark;--ink:#eef4f0;--muted:#a5b4ac;--cream:#080d0b;--paper:#121a16;--line:#293a31;--green:#32d995;--sage:#183b2c;--gold:#e7bd69;--red:#ed8c91;--shadow:0 18px 48px rgba(0,0,0,.28)}
+html{scroll-behavior:smooth}
+body{background:radial-gradient(ellipse at 75% -10%,rgba(28,111,75,.18),transparent 42%),#080d0b;color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:rgba(9,16,12,.96);border-bottom:1px solid #26372e;padding:22px max(20px,calc((100vw - 1280px)/2));backdrop-filter:blur(16px)}
+.brand{font-size:22px;letter-spacing:.13em;font-weight:850;color:#f5fbf7}
+.sub{color:#9eafa5}
+main{max-width:1280px;margin:26px auto;padding:0 22px 56px}
+#cloudAccountCard{background:linear-gradient(135deg,#14221a,#101713)!important;border-color:#345543!important;border-radius:20px!important;box-shadow:var(--shadow)}
+nav#tabs{position:sticky;top:0;z-index:20;display:flex;gap:8px;flex-wrap:nowrap;overflow-x:auto;padding:10px;margin:0 -10px 22px;background:rgba(8,13,11,.92);backdrop-filter:blur(14px);border-bottom:1px solid #26372e;scrollbar-width:thin}
+nav button,.btn{background:#151f19;color:#dce8e0;border:1px solid #304238;border-radius:13px;padding:10px 15px;white-space:nowrap;transition:background .18s,border-color .18s,transform .18s}
+nav button:hover,.btn:hover{border-color:#42c98e;background:#1a2b21;transform:translateY(-1px)}
+nav button.active,.btn.primary{background:linear-gradient(135deg,#37d995,#20b879);border-color:#37d995;color:#062015;box-shadow:0 5px 18px rgba(37,210,137,.16)}
+.panel.active{animation:balanceIn .22s ease-out}
+@keyframes balanceIn{from{opacity:.55;transform:translateY(4px)}to{opacity:1;transform:none}}
+.card{background:linear-gradient(145deg,rgba(23,33,27,.98),rgba(15,22,18,.98));border:1px solid #2c3c32;border-radius:20px;padding:21px;box-shadow:var(--shadow)}
+.grid{gap:16px}
+h1{font-size:clamp(26px,3vw,34px);letter-spacing:-.04em;color:#f5faf7}
+h2{font-size:19px;color:#eff8f2}
+h3{color:#e8f2eb}
+p,.muted{color:var(--muted)}
+.eyebrow{color:#56dfa1;letter-spacing:.14em}
+.stat{font-size:34px;color:#f4fff8}
+.pill{background:#183c2b;color:#9cf0c4;border:1px solid #285d43}
+input,select,textarea{background:#0b130e;color:#edf6f0;border:1px solid #34483b;border-radius:12px}
+input:focus,select:focus,textarea:focus{outline:2px solid rgba(54,218,148,.32);border-color:#35d28e}
+.notice{background:#302817;border-color:#66552e;color:#f0d99e}
+.success{background:#153526;border-color:#2b6547;color:#c7f5d9}
+.item,.day{border-color:#2a3a30}
+.bar,.ocr-progress{background:#26372e}
+.bar>i,.ocr-progress i{background:linear-gradient(90deg,#2fcf89,#8bf0ba)}
+.chart-card{background:#111a15;border-color:#304238}
+.chart-empty{border-color:#3a5143}
+.video-wrap{box-shadow:0 12px 30px rgba(0,0,0,.28)}
+footer{color:#899a90}
+button:focus-visible{outline:2px solid #54e6a3;outline-offset:3px}
+@media(max-width:760px){main{padding-left:12px;padding-right:12px;margin-top:16px}nav#tabs{margin-left:-4px;margin-right:-4px}.card{padding:16px}header{padding:18px 16px}}
+
 </style>
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#263b32"><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}));}</script>
 </head>
