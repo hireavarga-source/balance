@@ -237,7 +237,7 @@ main{margin-left:248px!important;padding-left:34px!important;padding-right:34px!
 </style>
 <nav id="tabs">
 <button class="active" data-tab="dashboard">Dashboard</button><button data-tab="today">Heute</button><button data-tab="checkin">Check-in</button><button data-tab="shopping">Einkauf</button>
-<button data-tab="profile">Mein Profil</button><button data-tab="discovery">Self Discovery</button><button data-tab="goalEngine">Meine Ziele</button><button data-tab="scale">Körperanalyse</button>
+<button data-tab="profile">Mein Profil</button><button data-tab="goalEngine">Meine Ziele</button>
 </nav>
 <section id="dashboard" class="panel active">
 <div class="grid">
@@ -300,7 +300,43 @@ main{margin-left:248px!important;padding-left:34px!important;padding-right:34px!
  </div>
 </div><details id="progress" class="card" style="margin-top:20px"><summary style="cursor:pointer;font-weight:600">Fortschritt &amp; Verlauf</summary><div class="card"><div class="eyebrow">Deine Entwicklung</div><h1>Fortschritt dokumentieren</h1><div class="grid"><div class="span4"><label>Gewicht heute (kg)</label><input id="logWeight" type="number" step=".1"></div><div class="span4"><label>Datum</label><input id="logDate" type="date"></div><div class="span4" style="display:flex;align-items:end"><button class="btn primary" onclick="addWeight()">Eintrag speichern</button></div><div class="span12"><div id="weightHistory"></div></div></div>
 <div class="item"><div class="row" style="justify-content:space-between;align-items:center"><div><h2>Parameter im Zeitverlauf</h2><p>Vergleiche deine Entwicklung über mehrere Wochen. Es werden nur tatsächlich gespeicherte Messwerte angezeigt.</p></div><div style="min-width:145px"><label for="progressRange">Zeitraum</label><select id="progressRange" onchange="renderProgressCharts()"><option value="7">7 Tage</option><option value="30" selected>30 Tage</option><option value="90">90 Tage</option><option value="all">Gesamter Verlauf</option></select></div></div><div id="progressCharts" class="grid"></div></div>
-<div class="item"><h2>Dein Datenarchiv</h2><p>Deine Tagesdaten werden lokal im Browser und zusätzlich in einer separaten IndexedDB-Sicherung gespeichert. Nach dem Import einer Sicherungsdatei werden die Daten lokal wiederhergestellt. Wenn du angemeldet bist, kannst du sie anschließend direkt in deine Cloud-Sicherung übertragen.</p><p id="storageStatus" class="notice" aria-live="polite">Speicherstatus wird geprüft …</p><div class="actions"><button class="btn" onclick="exportBalanceData()">Daten exportieren</button><div><label for="importBalanceFile">Sicherung importieren (JSON)</label><input id="importBalanceFile" type="file" accept="application/json,.json" onchange="importBalanceData(event)"></div></div></div><div class="item"><h2>Verlauf der letzten Tage</h2><div id="progressTimeline"></div></div></div></details></section>
+<div class="item"><h2>Dein Datenarchiv</h2><p>Deine Tagesdaten werden lokal im Browser und zusätzlich in einer separaten IndexedDB-Sicherung gespeichert. Nach dem Import einer Sicherungsdatei werden die Daten lokal wiederhergestellt. Wenn du angemeldet bist, kannst du sie anschließend direkt in deine Cloud-Sicherung übertragen.</p><p id="storageStatus" class="notice" aria-live="polite">Speicherstatus wird geprüft …</p><div class="actions"><button class="btn" onclick="exportBalanceData()">Daten exportieren</button><div><label for="importBalanceFile">Sicherung importieren (JSON)</label><input id="importBalanceFile" type="file" accept="application/json,.json" onchange="importBalanceData(event)"></div></div></div><div class="item"><h2>Verlauf der letzten Tage</h2><div id="progressTimeline"></div></div></div></details><details id="scale" class="card" style="margin-top:20px"><summary style="cursor:pointer;font-weight:600">Körperanalyse</summary>
+ <div class="grid">
+  <div class="span12"><div class="card">
+   <div class="eyebrow">HF Fitness · Messwerte importieren</div>
+   <h1>Körperanalyse übernehmen</h1>
+   <p>Lade den Ergebnisbericht als Screenshot oder Bild hoch. BALANCE liest die Werte lokal im Browser aus. Prüfe anschließend Datum und Messwerte und bestätige den Import.</p>
+   <input id="scaleReportImage" type="file" accept="image/*" hidden>
+   <div class="actions"><button class="btn primary" type="button" onclick="document.getElementById('scaleReportImage').click()">HF-Fitness-Bericht hochladen</button><button class="btn" type="button" id="scaleOcrBtn" onclick="recognizeScaleReport()" disabled>Werte erkennen</button></div>
+   <img id="scaleReportPreview" class="shift-preview" alt="Vorschau des HF-Fitness-Berichts" hidden>
+   <p id="scaleOcrStatus" class="ocr-status" role="status" aria-live="polite">Noch kein Bericht ausgewählt.</p>
+   <div id="scaleOcrProgressWrap" class="ocr-progress" hidden><i id="scaleOcrProgressBar"></i></div>
+   <div id="scaleReview" hidden>
+    <div class="notice" style="margin-top:14px">Bitte kontrolliere die erkannten Angaben. Nur die unten bestätigten Werte werden gespeichert.</div>
+    <div class="row"><div><label for="scaleMeasureDate">Messdatum</label><input id="scaleMeasureDate" type="date"></div><div><label for="scaleMeasureTime">Uhrzeit</label><input id="scaleMeasureTime" type="time"></div></div>
+    <div id="scaleMetricFields" class="grid" style="margin-top:12px"></div>
+    <label for="scaleOcrText">Erkannter Text (zur Kontrolle)</label><textarea id="scaleOcrText" rows="5"></textarea>
+    <div class="actions"><button class="btn primary" type="button" onclick="saveScaleReport()">Messwerte in BALANCE speichern</button><button class="btn" type="button" onclick="clearScaleReport()">Verwerfen</button></div>
+   </div>
+   <div id="scaleImportHistory" class="small" style="margin-top:14px"></div>
+  </div></div>
+ </div>
+</details><details id="discovery" class="card" style="margin-top:20px"><summary style="cursor:pointer;font-weight:600">Self Discovery &amp; Lernen</summary>
+ <div class="card"><div class="eyebrow">Self Discovery</div><h1>Verstehe deine persönlichen Muster.</h1>
+  <p>Die Hinweise sind Beobachtungen aus deinen gespeicherten Check-ins, keine Diagnosen und keine bewiesenen Ursachen.</p>
+  <div id="insightBoard"></div>
+  <div class="actions"><button class="btn primary" onclick="generateInsights()">Muster aus meinen Daten auswerten</button></div>
+  <div class="item"><h2>Persönliches Experiment</h2>
+   <p>Formuliere eine überprüfbare Vermutung und teste eine kleine Veränderung.</p>
+   <label>Meine Hypothese</label><textarea id="experimentHypothesis" placeholder="Wenn ich ..., dann ..."></textarea>
+   <label>Was verändere ich konkret?</label><input id="experimentAction" placeholder="z. B. Snack und Wasser vor der Schicht vorbereiten">
+   <div class="row"><div><label>Startdatum</label><input id="experimentStart" type="date"></div><div><label>Dauer (Tage)</label><input id="experimentDays" type="number" min="1" max="60" value="14"></div></div>
+   <label>Woran erkenne ich ein Ergebnis?</label><input id="experimentMeasure" placeholder="z. B. Hunger nach der Schicht, Planumsetzung">
+   <button class="btn primary" onclick="startExperiment()">Experiment starten</button>
+   <div id="experimentBoard"></div>
+  </div>
+ </div>
+</details></section>
 <section id="profile" class="panel"><div class="card"><div class="eyebrow">Deine Ausgangsdaten</div><h1>Mein Profil</h1><p>Ändere die Werte jederzeit. Die Ernährungsform ist standardmäßig „Allesesser:in“. Allergien und Unverträglichkeiten bitte getrennt und möglichst konkret eintragen. Bei Allergien ersetzt BALANCE keine Zutaten- oder Kreuzkontaminationsprüfung.</p>
 <div class="grid">
 <div class="span4"><label>Alter</label><input id="age" type="number" min="18" max="100" value="31"></div>
@@ -334,22 +370,7 @@ main{margin-left:248px!important;padding-left:34px!important;padding-right:34px!
 
 
 
-<section id="discovery" class="panel">
- <div class="card"><div class="eyebrow">Self Discovery</div><h1>Verstehe deine persönlichen Muster.</h1>
-  <p>Die Hinweise sind Beobachtungen aus deinen gespeicherten Check-ins, keine Diagnosen und keine bewiesenen Ursachen.</p>
-  <div id="insightBoard"></div>
-  <div class="actions"><button class="btn primary" onclick="generateInsights()">Muster aus meinen Daten auswerten</button></div>
-  <div class="item"><h2>Persönliches Experiment</h2>
-   <p>Formuliere eine überprüfbare Vermutung und teste eine kleine Veränderung.</p>
-   <label>Meine Hypothese</label><textarea id="experimentHypothesis" placeholder="Wenn ich ..., dann ..."></textarea>
-   <label>Was verändere ich konkret?</label><input id="experimentAction" placeholder="z. B. Snack und Wasser vor der Schicht vorbereiten">
-   <div class="row"><div><label>Startdatum</label><input id="experimentStart" type="date"></div><div><label>Dauer (Tage)</label><input id="experimentDays" type="number" min="1" max="60" value="14"></div></div>
-   <label>Woran erkenne ich ein Ergebnis?</label><input id="experimentMeasure" placeholder="z. B. Hunger nach der Schicht, Planumsetzung">
-   <button class="btn primary" onclick="startExperiment()">Experiment starten</button>
-   <div id="experimentBoard"></div>
-  </div>
- </div>
-</section>
+
 
 
 <section id="goalEngine" class="panel">
@@ -381,28 +402,7 @@ main{margin-left:248px!important;padding-left:34px!important;padding-right:34px!
  </div>
 </section>
 
-<section id="scale" class="panel">
- <div class="grid">
-  <div class="span12"><div class="card">
-   <div class="eyebrow">HF Fitness · Messwerte importieren</div>
-   <h1>Körperanalyse übernehmen</h1>
-   <p>Lade den Ergebnisbericht als Screenshot oder Bild hoch. BALANCE liest die Werte lokal im Browser aus. Prüfe anschließend Datum und Messwerte und bestätige den Import.</p>
-   <input id="scaleReportImage" type="file" accept="image/*" hidden>
-   <div class="actions"><button class="btn primary" type="button" onclick="document.getElementById('scaleReportImage').click()">HF-Fitness-Bericht hochladen</button><button class="btn" type="button" id="scaleOcrBtn" onclick="recognizeScaleReport()" disabled>Werte erkennen</button></div>
-   <img id="scaleReportPreview" class="shift-preview" alt="Vorschau des HF-Fitness-Berichts" hidden>
-   <p id="scaleOcrStatus" class="ocr-status" role="status" aria-live="polite">Noch kein Bericht ausgewählt.</p>
-   <div id="scaleOcrProgressWrap" class="ocr-progress" hidden><i id="scaleOcrProgressBar"></i></div>
-   <div id="scaleReview" hidden>
-    <div class="notice" style="margin-top:14px">Bitte kontrolliere die erkannten Angaben. Nur die unten bestätigten Werte werden gespeichert.</div>
-    <div class="row"><div><label for="scaleMeasureDate">Messdatum</label><input id="scaleMeasureDate" type="date"></div><div><label for="scaleMeasureTime">Uhrzeit</label><input id="scaleMeasureTime" type="time"></div></div>
-    <div id="scaleMetricFields" class="grid" style="margin-top:12px"></div>
-    <label for="scaleOcrText">Erkannter Text (zur Kontrolle)</label><textarea id="scaleOcrText" rows="5"></textarea>
-    <div class="actions"><button class="btn primary" type="button" onclick="saveScaleReport()">Messwerte in BALANCE speichern</button><button class="btn" type="button" onclick="clearScaleReport()">Verwerfen</button></div>
-   </div>
-   <div id="scaleImportHistory" class="small" style="margin-top:14px"></div>
-  </div></div>
- </div>
-</section>
+
 <footer>BALANCE V10 speichert Eingaben lokal in diesem Browser und spiegelt sie zusätzlich in einer lokalen IndexedDB-Sicherung. Es gibt noch keine geräteübergreifende Cloud-Synchronisierung. Keine automatische medizinische Bewertung, keine Medikamentenempfehlungen und keine verifizierten Live-Ladenpreise. Bei Krankheit oder medizinischen Einschränkungen haben medizinische Empfehlungen Vorrang.</footer>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
@@ -423,7 +423,7 @@ function rateMeal(i,kind){const menu=(data.currentMenu&&data.currentMenu.menu)||
 let data=JSON.parse(localStorage.getItem('balanceApp')||'{}');
 function val(id){return document.getElementById(id).value}
 function set(id,v){if(v!==undefined&&document.getElementById(id))document.getElementById(id).value=v}
-function showTab(id){if(id==='progress'){showTab('checkin');document.getElementById('progress').open=true;document.getElementById('progress').scrollIntoView();return}if(id==='adaptive')id='checkin';document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));if(id==='today'||id==='dashboard')renderToday()}
+function showTab(id){if(id==='scale'||id==='discovery'){showTab('checkin');const el=document.getElementById(id);el.open=true;el.scrollIntoView();if(id==='discovery'){generateInsights();renderExperiments()}return}if(id==='progress'){showTab('checkin');document.getElementById('progress').open=true;document.getElementById('progress').scrollIntoView();return}if(id==='adaptive')id='checkin';document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));if(id==='today'||id==='dashboard')renderToday()}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
 const BALANCE_DB='balance-app-v10';
 const BALANCE_STORE='snapshots';
