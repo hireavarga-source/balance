@@ -96,6 +96,7 @@ function install(){
  if(!$('education')){
   const sec=document.createElement('section');sec.id='education';sec.className='panel';sec.innerHTML='<div class="card"><div class="eyebrow">BALANCE · Education</div><h1>Lernen, das deine Ziele unterstützt</h1><p>Kurze Artikel und praktische Impulse. BALANCE sortiert sie anhand deiner Ziele und deiner aktuellen Rückmeldung. Du entscheidest, was du lesen und ausprobieren möchtest.</p><div class="actions"><div><label for="educationFilter">Themenbereich</label><select id="educationFilter" class="edu-filter"><option value="all">Alle Themen</option>'+[...new Set(ARTICLES.map(a=>a.cat))].map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join('')+'</select></div></div><div id="educationContent"></div><div id="educationReader"></div><div class="item"><h2>Dein Lernverlauf</h2><p id="educationStats"></p></div><p class="wp-muted">Die Inhalte dienen der allgemeinen Information und ersetzen keine medizinische Beratung. Bei Beschwerden oder Fragen zu Medikamenten bitte medizinisches Fachpersonal einbeziehen.</p></div>';
   const host=$('dashboard')?.parentElement||$('checkin')?.parentElement;if(host)host.appendChild(sec);
+  const dashCard=$('dashboard');if(dashCard){const link=document.createElement('button');link.type='button';link.className='btn';link.textContent='Education · Artikel öffnen';link.onclick=()=>window.showTab('education');dashCard.appendChild(link);}
  }
  $('educationFilter')?.addEventListener('change',renderEducation);
  renderForecast();renderEducation();
