@@ -982,6 +982,19 @@ async function recognizeScaleReport(){
  try{
   const result=await Tesseract.recognize(file,'deu+eng',{logger:m=>{if(m.status)status.textContent=m.status==='recognizing text'?'Messwerte werden erkannt …':'Texterkennung: '+m.status;if(m.progress!==undefined)bar.style.width=Math.round(m.progress*100)+'%'}});
   const raw=(result.data.text||'').trim(),parsed=parseScaleReport(raw);
+  // HF Fitness portrait report: read the numeric cells separately when labels and values are in different columns.
+  try {
+   const bitmap=await createImageBitmap(file);
+   if(bitmap.height/bitmap.width>3.1 && bitmap.height/bitmap.width<3.8){
+    const cells=[['healthIndex',.39,.157,.24,.035],['weight',.36,.294,.13,.025],['bmi',.83,.294,.15,.025],['bodyFatRate',.35,.415,.14,.026],['fatFreeWeight',.82,.415,.16,.026],['fatMass',.35,.497,.14,.025],['visceralFat',.84,.497,.14,.025],['muscleRate',.35,.624,.14,.025],['muscleMass',.82,.624,.16,.025],['bmr',.31,.735,.18,.025],['bodyAge',.83,.735,.15,.025],['proteinRate',.35,.852,.14,.025],['boneMass',.82,.852,.16,.025],['waterRate',.35,.935,.14,.025]];
+    for(const [key,x,y,w,h] of cells){
+     const c=document.createElement('canvas');c.width=600;c.height=180;const ctx=c.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,600,180);ctx.drawImage(bitmap,x*bitmap.width,y*bitmap.height,w*bitmap.width,h*bitmap.height,0,0,600,180);
+     const o=await Tesseract.recognize(c,'eng',{tessedit_char_whitelist:'0123456789.,',tessedit_pageseg_mode:'7'});
+     const v=parseScaleNumber(o.data.text);if(v)parsed.values[key]=v;
+    }
+   }
+   bitmap.close();
+  } catch(e){ /* retain full-page OCR and manual review */ }
   document.getElementById('scaleOcrText').value=raw;renderScaleMetricFields(parsed.values);
   document.getElementById('scaleMeasureDate').value=parsed.date?.date||localISODate();
   document.getElementById('scaleMeasureTime').value=parsed.date?.time||'';
