@@ -455,8 +455,14 @@ function renderProgressCharts(){
  const dedup=Object.values(checks.reduce((a,x)=>{if(x.date)a[x.date]=x;return a},{})).filter(x=>x.date>=cutoff).sort((a,b)=>a.date.localeCompare(b.date));
  const weights=(data.history||[]).filter(x=>x.date>=cutoff&&Number.isFinite(+x.weight)).sort((a,b)=>a.date.localeCompare(b.date));
  const daily=Object.entries(data.dailyRecords||{}).filter(([d])=>d>=cutoff).sort((a,b)=>a[0].localeCompare(b[0]));
+ const composition=(data.bodyCompositionHistory||[]).filter(x=>x.date&&x.date>=cutoff).sort((a,b)=>a.date.localeCompare(b.date));
+ const compositionMetrics=[['bodyFatRate','Körperfettanteil','%'],['muscleRate','Muskelanteil','%'],['bmi','BMI',''],['waterRate','Hydrierung','%'],['proteinRate','Proteinrate','%']].map(([key,title,unit])=>{
+  const points=composition.filter(x=>x[key]!==null&&x[key]!==undefined&&x[key]!==''&&Number.isFinite(Number(x[key]))).map(x=>({date:x.date,value:Number(x[key])}));
+  return {title,unit,points,latest:points.at(-1)?.value};
+ });
  const metrics=[
   {title:'Gewicht',unit:'kg',points:weights.map(x=>({date:x.date,value:+x.weight})),latest:weights.at(-1)?.weight},
+  ...compositionMetrics,
   {title:'Energie',unit:'/10',points:dedup.filter(x=>Number.isFinite(+x.energy)).map(x=>({date:x.date,value:+x.energy})),latest:dedup.filter(x=>Number.isFinite(+x.energy)).at(-1)?.energy},
   {title:'Schlaf',unit:'Std.',points:dedup.filter(x=>Number.isFinite(+x.sleep)).map(x=>({date:x.date,value:+x.sleep})),latest:dedup.filter(x=>Number.isFinite(+x.sleep)).at(-1)?.sleep},
   {title:'Hunger',unit:'/10',points:dedup.filter(x=>Number.isFinite(+x.hunger)).map(x=>({date:x.date,value:+x.hunger})),latest:dedup.filter(x=>Number.isFinite(+x.hunger)).at(-1)?.hunger},
