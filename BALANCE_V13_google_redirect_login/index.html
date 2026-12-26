@@ -988,8 +988,8 @@ async function recognizeScaleReport(){
    if(bitmap.height/bitmap.width>3.1 && bitmap.height/bitmap.width<3.8){
     const cells=[['healthIndex',.39,.157,.24,.035],['weight',.36,.294,.13,.025],['bmi',.83,.294,.15,.025],['bodyFatRate',.35,.415,.14,.026],['fatFreeWeight',.82,.415,.16,.026],['fatMass',.35,.497,.14,.025],['visceralFat',.84,.497,.14,.025],['muscleRate',.35,.624,.14,.025],['muscleMass',.82,.624,.16,.025],['bmr',.31,.735,.18,.025],['bodyAge',.83,.735,.15,.025],['proteinRate',.35,.852,.14,.025],['boneMass',.82,.852,.16,.025],['waterRate',.35,.935,.14,.025]];
     for(const [key,x,y,w,h] of cells){
-     const c=document.createElement('canvas');c.width=600;c.height=180;const ctx=c.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,600,180);ctx.drawImage(bitmap,x*bitmap.width,y*bitmap.height,w*bitmap.width,h*bitmap.height,0,0,600,180);
-     const o=await Tesseract.recognize(c,'eng',{tessedit_char_whitelist:'0123456789.,',tessedit_pageseg_mode:'7'});
+     const c=document.createElement('canvas');const sw=Math.round(w*bitmap.width),sh=Math.round(h*bitmap.height);c.width=sw;c.height=sh;const ctx=c.getContext('2d');ctx.drawImage(bitmap,Math.round(x*bitmap.width),Math.round(y*bitmap.height),sw,sh,0,0,sw,sh);const px=ctx.getImageData(0,0,sw,sh);for(let i=0;i<px.data.length;i+=4){const red=px.data[i],green=px.data[i+1],blue=px.data[i+2];const ink=blue>140&&red<180&&blue-red>25&&green>75;px.data[i]=px.data[i+1]=px.data[i+2]=ink?0:255;px.data[i+3]=255;}ctx.putImageData(px,0,0);const enlarged=document.createElement('canvas');enlarged.width=sw*4+40;enlarged.height=sh*4+40;const ec=enlarged.getContext('2d');ec.fillStyle='white';ec.fillRect(0,0,enlarged.width,enlarged.height);ec.drawImage(c,20,20,sw*4,sh*4);
+     const o=await Tesseract.recognize(enlarged,'eng',{tessedit_char_whitelist:'0123456789.,',tessedit_pageseg_mode:'7'});
      const v=parseScaleNumber(o.data.text);if(v)parsed.values[key]=v;
     }
    }
