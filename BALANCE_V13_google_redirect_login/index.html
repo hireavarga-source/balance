@@ -1028,6 +1028,9 @@ function clearScaleReport(){
  selectedScaleReport=null;scaleImageInput.value='';document.getElementById('scaleReportPreview').hidden=true;
  document.getElementById('scaleReview').hidden=true;document.getElementById('scaleOcrStatus').textContent='Import verworfen.';
 }
+window.recognizeScaleReport=recognizeScaleReport;
+window.saveScaleReport=saveScaleReport;
+window.clearScaleReport=clearScaleReport;
 renderScaleImportHistory();
 
 window.balanceGoogleSignOut=async function(){try{await auth.signOut();status('Du bist abgemeldet. Deine Daten bleiben auf diesem Gerät erhalten.');}catch(e){status('Abmeldung fehlgeschlagen: '+e.message);}};
