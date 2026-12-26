@@ -89,12 +89,17 @@ function install(){
  if(nav&&!nav.querySelector('[data-tab="education"]')){
   const b=document.createElement('button');b.type='button';b.dataset.tab='education';b.textContent='Education';b.onclick=()=>window.showTab('education');const profile=nav.querySelector('[data-tab="profile"]');nav.insertBefore(b,profile||null);
  }
- const dash=$('dashboard');
- if(dash&&!$('weightPrognosis')){const card=document.createElement('div');card.className='card';card.id='weightPrognosis';card.style.marginTop='18px';card.innerHTML='<div class="eyebrow">Dein Weg zum Ziel</div><h2>Gewichtsprognose</h2>'+prognosisHTML(dataSafe()||{});const kpis=dash.querySelector('.dashboard-kpis');if(kpis)kpis.insertAdjacentElement('afterend',card);else dash.appendChild(card)}
+ if(nav&&!nav.querySelector('[data-tab="prognosis"]')){
+  const btn=document.createElement('button');btn.type='button';btn.dataset.tab='prognosis';btn.textContent='Prognose';btn.onclick=()=>window.showTab('prognosis');nav.insertBefore(btn,nav.querySelector('[data-tab="education"]')||null);
+ }
+ if(!$('prognosis')){
+  const sec=document.createElement('section');sec.id='prognosis';sec.className='panel';sec.innerHTML='<div class="card"><div class="eyebrow">Dein Weg zum Ziel</div><h1>Gewichtsprognose</h1><div id="weightPrognosis"></div></div>';
+  $('dashboard')?.parentElement?.appendChild(sec);
+ }
  const progress=$('progressCharts');
  if(progress&&!$('weightPrognosisProgress')){const card=document.createElement('div');card.className='item';card.id='weightPrognosisProgress';card.innerHTML='<div class="eyebrow">Szenarien & Trend</div><h2>Wie könnte sich dein Verlauf entwickeln?</h2>'+prognosisHTML(dataSafe()||{});progress.insertAdjacentElement('beforebegin',card)}
  if(!$('education')){
-  const sec=document.createElement('section');sec.id='education';sec.className='panel';sec.innerHTML='<div class="card"><div class="eyebrow">BALANCE · Education</div><h1>Lernen, das deine Ziele unterstützt</h1><p>Kurze Artikel und praktische Impulse. BALANCE sortiert sie anhand deiner Ziele und deiner aktuellen Rückmeldung. Du entscheidest, was du lesen und ausprobieren möchtest.</p><div class="actions"><div><label for="educationFilter">Themenbereich</label><select id="educationFilter" class="edu-filter"><option value="all">Alle Themen</option>'+[...new Set(ARTICLES.map(a=>a.cat))].map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join('')+'</select></div></div><div id="educationContent"></div><div id="educationReader"></div><div class="item"><h2>Dein Lernverlauf</h2><p id="educationStats"></p></div><p class="wp-muted">Die Inhalte dienen der allgemeinen Information und ersetzen keine medizinische Beratung. Bei Beschwerden oder Fragen zu Medikamenten bitte medizinisches Fachpersonal einbeziehen.</p></div>';
+  const sec=document.createElement('section');sec.id='education';sec.className='panel';sec.innerHTML='<div class="card"><div class="eyebrow">BALANCE · Education</div><h1>Lernen, das deine Ziele unterstützt</h1><p>Kurze Artikel und praktische Impulse. BALANCE sortiert sie anhand deiner Ziele und deiner aktuellen Rückmeldung. Du entscheidest, was du lesen und ausprobieren möchtest.</p><div class="actions"><div><label for="educationFilter">Themenbereich</label><select id="educationFilter" class="edu-filter"><option value="all">Alle Themen</option>'+[...new Set(ARTICLES.map(a=>a.cat))].map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join('')+'</select></div></div><div id="educationContent"></div><div id="educationReader"></div><div class="item"><h2>Dein Lernverlauf</h2><p id="educationStats"></p></div><p class="wp-muted">Die Inhalte dienen der allgemeinen Information und ersetzen keine medizinische Beratung. Bei Beschwerden oder Fragen zu Medikamenten bitte medizinisches Fachpersonal einbeziehen.</p>';
   const host=$('dashboard')?.parentElement||$('checkin')?.parentElement;if(host)host.appendChild(sec);
   const dashCard=$('dashboard');if(dashCard){const link=document.createElement('button');link.type='button';link.className='btn';link.textContent='Education · Artikel öffnen';link.onclick=()=>window.showTab('education');dashCard.appendChild(link);}
  }
@@ -102,7 +107,7 @@ function install(){
  renderForecast();renderEducation();
 }
 const oldShow=window.showTab;
-if(typeof oldShow==='function')window.showTab=function(id){oldShow(id);if(id==='education')renderEducation();if(id==='dashboard')renderForecast()};
+if(typeof oldShow==='function')window.showTab=function(id){oldShow(id);if(id==='education')renderEducation();if(id==='dashboard'||id==='prognosis')renderForecast()};
 const oldRender=window.renderAll;
 if(typeof oldRender==='function')window.renderAll=function(){oldRender.apply(this,arguments);renderForecast()};
 document.addEventListener('DOMContentLoaded',install);
