@@ -1077,4 +1077,18 @@ window.balanceGoogleSignOut=async function(){try{await auth.signOut();status('Du
 </script>
 
 <script src="./weight-prognosis.js"></script>
+<script>
+(function(){
+const root=document.getElementById('checkin'); if(!root)return;
+const date=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
+const box=document.createElement('div');box.className='card';box.innerHTML='<div class="eyebrow">Zusätzlicher Check-in</div><h2>Abend-Check-in</h2><p>Unabhängig vom Morgen-Check-in speichern.</p><form><div class="grid"><div class="span6"><label>Datum</label><input name="date" type="date" required></div><div class="span6"><label>Energie (1–10)</label><input name="energy" type="number" min="1" max="10" required value="5"></div><div class="span6"><label>Hunger (1–10)</label><input name="hunger" type="number" min="1" max="10" value="5"></div><div class="span6"><label>Stress (1–10)</label><input name="stress" type="number" min="1" max="10" value="5"></div><div class="span12"><label>Notizen / Erholung</label><textarea name="notes"></textarea></div></div><button class="btn primary" type="submit">Abend speichern</button></form><div class="small" role="status"></div><div class="eveningHistory"></div>';
+root.insertBefore(box,root.firstChild);
+const form=box.querySelector('form'), f=form.elements, status=box.querySelector('[role=status]'), hist=box.querySelector('.eveningHistory');
+const records=()=>{const d=window.balanceData();return d.eveningCheckins||(d.eveningCheckins={})};
+function load(){const e=records()[f.date.value]||{};f.energy.value=e.energy??5;f.hunger.value=e.hunger??5;f.stress.value=e.stress??5;f.notes.value=e.notes||'';hist.textContent=Object.keys(records()).sort().reverse().map(k=>k+' · Energie '+records()[k].energy+'/10').join(' | ');}
+f.date.value=date();f.date.max=date();f.date.onchange=load;load();
+form.onsubmit=e=>{e.preventDefault();records()[f.date.value]={date:f.date.value,energy:+f.energy.value,hunger:+f.hunger.value,stress:+f.stress.value,notes:f.notes.value,updatedAt:new Date().toISOString()};window.save();load();status.textContent='Abend-Check-in gespeichert.'};
+const title=root.querySelector('h1');if(title)title.textContent='Morgen-Check-in';
+})();
+</script>
 </body></html>
