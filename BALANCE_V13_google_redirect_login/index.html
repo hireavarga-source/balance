@@ -173,6 +173,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 @media(max-width:560px){.score-card{flex-direction:column;align-items:flex-start;gap:14px}.score-ring{width:118px;height:118px;flex-basis:118px}.score-number{font-size:34px}.dashboard-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:16px}header .sub:last-child{display:none}}
 
 
+.dashboard-goal-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.dashboard-goal{padding:15px;border:1px solid #304638;border-radius:14px;background:#101b14;min-width:0}.dashboard-goal .row{align-items:flex-start}.dashboard-goal p{margin:7px 0}.dashboard-goal-values{display:flex;gap:14px;flex-wrap:wrap}@media(max-width:700px){.dashboard-goal-grid{grid-template-columns:1fr}}
 /* FINAL NAV FIX: keep the left navigation vertical at every viewport width */
 nav#tabs{
   position:fixed!important;left:0!important;top:0!important;bottom:0!important;
@@ -237,7 +238,7 @@ main{margin-left:248px!important;padding-left:34px!important;padding-right:34px!
 </style>
 <nav id="tabs">
 <button class="active" data-tab="dashboard">Dashboard</button><button data-tab="today">Heute</button><button data-tab="checkin">Check-in</button><button data-tab="shopping">Einkauf</button>
-<button data-tab="profile">Mein Profil</button><button data-tab="goalEngine">Meine Ziele</button>
+<button data-tab="prognosis">Prognose</button><button data-tab="education">Education</button><button data-tab="profile">Mein Profil</button><button data-tab="goalEngine">Meine Ziele</button>
 </nav>
 <section id="dashboard" class="panel active">
 <div class="grid">
@@ -254,6 +255,7 @@ main{margin-left:248px!important;padding-left:34px!important;padding-right:34px!
  <div class="card kpi-card"><div class="kpi-label">Umgesetzte Schritte</div><div class="kpi-value" id="dashTasks">—</div><div class="kpi-foot">Heute dokumentiert</div></div>
  <div class="card kpi-card"><div class="kpi-label">Aktive Ziele</div><div class="kpi-value" id="dashGoals">—</div><div class="kpi-foot">Deine Prioritäten</div></div>
 </div>
+<div class="card" id="dashboardGoalsCard" style="grid-column:span 12"><div class="eyebrow">Deine Ausrichtung</div><h2>Alle aktiven Ziele</h2><div id="dashboardGoals"><p class="muted">Deine ausgewählten Ziele erscheinen hier.</p></div></div>
 <div class="grid" style="grid-column:span 12">
  <div class="span6 card image-tile"><img src="https://images.unsplash.com/photo-1490645935967-10de6ba17061?auto=format&fit=crop&w=1000&q=85" alt="Ausgewogene Mahlzeiten mit frischen Lebensmitteln"><div class="image-tile-copy"><h3>Ernährung, die in deinen Alltag passt</h3><p>Entdecke deine Mahlzeiten und Einkaufsliste.</p><button class="btn" onclick="showTab('today')">Mahlzeiten ansehen</button></div></div>
  <div class="span6 card image-tile"><img src="https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=1000&q=85" alt="Bewegung und Training auf einer Matte"><div class="image-tile-copy"><h3>Bewegung mit deinem Rhythmus</h3><p>Workouts passend zu Energie und Erholung.</p><button class="btn" onclick="showTab('today')">Workout ansehen</button></div></div>
@@ -261,7 +263,7 @@ main{margin-left:248px!important;padding-left:34px!important;padding-right:34px!
 <div class="span12 card"><h2>Dein Tagesplan</h2><button class="btn primary" onclick="showTab('today')">Heute öffnen →</button></div></div></section>
 <section id="today" class="panel"><div class="grid">
 <div class="span8"><div class="card"><div class="eyebrow" id="todayDate"></div><h1>Dein realistischer Tag.</h1><div class="actions day-switch"><button class="btn primary" id="showTodayBtn" onclick="renderToday(0)">Heute</button><button class="btn" id="showTomorrowBtn" onclick="renderToday(1)">Morgen</button></div><p id="todayIntro">Dein Plan richtet sich nach deinem Alltag und deiner heutigen Energie.</p><div class="actions"><button class="btn primary" onclick="showTab('checkin')">Tages-Check-in</button></div></div></div>
-<div class="span4"><div class="card"><div class="eyebrow">Aktuelles Gewicht</div><div class="stat"><span id="dashWeight">—</span> <span style="font-size:14px">kg</span></div><p id="dashGoal">Zielgewicht ergänzen</p><div class="bar"><i id="progressBar"></i></div></div></div>
+<div class="span4"><div class="card"><div class="eyebrow">Aktuelles Gewicht</div><div class="stat"><span id="todayWeight">—</span> <span style="font-size:14px">kg</span></div><p id="todayGoal">Zielgewicht ergänzen</p><div class="bar"><i id="todayProgressBar"></i></div></div></div>
 <div class="span6"><div class="card"><h2>Dein Tagesablauf</h2><div id="schedule"></div></div></div>
 <div class="span6"><div class="card"><h2>Deine Mahlzeiten</h2><div class="today-photo meal-photo"></div><div id="meals"></div></div></div>
 <div class="span12"><div class="card"><h2 id="workoutHeading">Bewegung heute</h2><div class="today-photo workout-photo"></div><div id="workout"></div><p class="small">Ausgewählte YouTube-Videos werden direkt eingebettet. Zum Abspielen ist eine Internetverbindung erforderlich.</p></div></div>
@@ -453,8 +455,14 @@ function renderProgressCharts(){
  const dedup=Object.values(checks.reduce((a,x)=>{if(x.date)a[x.date]=x;return a},{})).filter(x=>x.date>=cutoff).sort((a,b)=>a.date.localeCompare(b.date));
  const weights=(data.history||[]).filter(x=>x.date>=cutoff&&Number.isFinite(+x.weight)).sort((a,b)=>a.date.localeCompare(b.date));
  const daily=Object.entries(data.dailyRecords||{}).filter(([d])=>d>=cutoff).sort((a,b)=>a[0].localeCompare(b[0]));
+ const composition=(data.bodyCompositionHistory||[]).filter(x=>x.date&&x.date>=cutoff).sort((a,b)=>a.date.localeCompare(b.date));
+ const compositionMetrics=[['bodyFatRate','Körperfettanteil','%'],['muscleRate','Muskelanteil','%'],['bmi','BMI',''],['waterRate','Hydrierung','%'],['proteinRate','Proteinrate','%']].map(([key,title,unit])=>{
+  const points=composition.filter(x=>x[key]!==null&&x[key]!==undefined&&x[key]!==''&&Number.isFinite(Number(x[key]))).map(x=>({date:x.date,value:Number(x[key])}));
+  return {title,unit,points,latest:points.at(-1)?.value};
+ });
  const metrics=[
   {title:'Gewicht',unit:'kg',points:weights.map(x=>({date:x.date,value:+x.weight})),latest:weights.at(-1)?.weight},
+  ...compositionMetrics,
   {title:'Energie',unit:'/10',points:dedup.filter(x=>Number.isFinite(+x.energy)).map(x=>({date:x.date,value:+x.energy})),latest:dedup.filter(x=>Number.isFinite(+x.energy)).at(-1)?.energy},
   {title:'Schlaf',unit:'Std.',points:dedup.filter(x=>Number.isFinite(+x.sleep)).map(x=>({date:x.date,value:+x.sleep})),latest:dedup.filter(x=>Number.isFinite(+x.sleep)).at(-1)?.sleep},
   {title:'Hunger',unit:'/10',points:dedup.filter(x=>Number.isFinite(+x.hunger)).map(x=>({date:x.date,value:+x.hunger})),latest:dedup.filter(x=>Number.isFinite(+x.hunger)).at(-1)?.hunger},
@@ -599,7 +607,7 @@ function renderToday(offset=0){
  document.getElementById('todayDate').textContent=(offset?'Morgen · ':'Heute · ')+date.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'});
  document.getElementById('showTodayBtn').classList.toggle('primary',offset===0);document.getElementById('showTomorrowBtn').classList.toggle('primary',offset===1);
  document.getElementById('workoutHeading').textContent=offset?'Bewegung morgen':'Bewegung heute';
- let w=+(data.weight||80),g=+(data.goal||60);document.getElementById('dashWeight').textContent=w.toFixed(1);document.getElementById('dashGoal').textContent='Ziel: '+g+' kg';let p=Math.max(0,Math.min(100,((w-g)/(w-g+1))*100));document.getElementById('progressBar').style.width=p+'%';
+ let w=Number(data.weight),g=Number(data.goal);const weightText=Number.isFinite(w)&&w>0?w.toFixed(1).replace('.',','):'—',goalText=Number.isFinite(g)&&g>0?'Ziel: '+g.toFixed(1).replace('.',',')+' kg':'Zielgewicht im Profil ergänzen';const pct=Number.isFinite(w)&&Number.isFinite(g)&&w>g?Math.max(0,Math.min(100,((w-g)/Math.max(w-g,1))*100)):0;[['todayWeight',weightText],['dashWeight',weightText],['todayGoal',goalText],['dashGoal',goalText]].forEach(([id,value])=>{const el=document.getElementById(id);if(el)el.textContent=value});[['todayProgressBar',pct],['progressBar',pct]].forEach(([id,value])=>{const el=document.getElementById(id);if(el)el.style.width=value+'%'});
  const savedCheckin=data.checkin&&data.checkin.date===todayKey?data.checkin:null;
  const c=offset===0?savedCheckin:savedCheckin;
  const shift=shiftForDate(date), hours=shiftHours(shift), low=c&&(c.health==='ill'||c.health==='symptoms'||c.energy<=3||c.workload==='high'||c.health==='tired');
@@ -664,7 +672,7 @@ function clearMealOverride(dateKey,index){if(data.mealOverrides)delete data.meal
 function resetChecks(){document.querySelectorAll('#shoppingList input[type=checkbox]').forEach(x=>x.checked=false)}
 function addWeight(){let d=val('logDate')||localDate(new Date()),w=+val('logWeight');if(!w)return;data.history=data.history||[];data.history.push({date:d,weight:w});data.history.sort((a,b)=>a.date.localeCompare(b.date));data.weight=w;save();set('weight',w);renderAll();renderProgressCharts()}
 function renderHistory(){let h=data.history||[];document.getElementById('weightHistory').innerHTML=h.length?h.slice().reverse().map(x=>`<div class="item">${x.date} — <b>${x.weight.toFixed(1)} kg</b></div>`).join(''):'<p>Noch keine Gewichtseinträge.</p>'}
-function renderAll(){renderToday();renderWeek();renderHistory()}
+function renderAll(){renderToday();renderWeek();renderHistory();if(typeof renderDashboardGoals==='function')renderDashboardGoals();}
 set('logDate',localDate(new Date()));loadProfile();renderShopping();renderAll();
 setInterval(()=>{const nowKey=localDate(new Date());if(nowKey!==lastRenderedDate){lastRenderedDate=nowKey;renderToday(activeDayOffset);}},60000);
 
@@ -793,6 +801,18 @@ const BALANCE_GOALS=[
 function goalEscape(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function goalProfile(){data.goalProfile=data.goalProfile||{selected:[],history:[],feedback:[]};data.goalProfile.selected=data.goalProfile.selected||[];data.goalProfile.history=data.goalProfile.history||[];data.goalProfile.feedback=data.goalProfile.feedback||[];return data.goalProfile;}
 function goalById(id){return BALANCE_GOALS.find(g=>g.id===id);}
+function renderDashboardGoals(){
+ const root=document.getElementById('dashboardGoals');if(!root)return;
+ const p=goalProfile(),selected=p.selected||[];
+ if(!selected.length){root.innerHTML='<p class="muted">Noch keine Ziele ausgewählt. Wähle sie unter „Meine Ziele“ aus.</p>';return;}
+ root.innerHTML='<div class="dashboard-goal-grid">'+selected.map((x,i)=>{
+  const g=goalById(x.id);if(!g)return '';
+  const priority=x.priority==='primary'?'Hauptziel':'Nebenziel';
+  const base=x.baseline?'<span class="muted">Ausgang: '+goalEscape(x.baseline)+' '+goalEscape(x.unit||g.unit)+'</span>':'';
+  const target=x.target?'<span class="muted">Zielwert: '+goalEscape(x.target)+' '+goalEscape(x.unit||g.unit)+'</span>':'';
+  return '<article class="dashboard-goal"><div class="row"><b>'+goalEscape(g.name)+'</b><span class="pill">'+priority+'</span></div><p>'+goalEscape(g.metric)+'</p><div class="dashboard-goal-values">'+base+target+'</div><p class="small">Rhythmus: '+goalEscape(g.frequency)+'</p></article>';
+ }).join('')+'</div>';
+}
 function renderGoalCatalog(){
  const p=goalProfile(),selected=new Set(p.selected.map(x=>x.id));
  const cats=[...new Set(BALANCE_GOALS.map(g=>g.cat))];
@@ -803,7 +823,7 @@ function toggleGoalSelection(id,on){
  if(on&&!old)p.selected.push({id,priority:p.selected.length?'secondary':'primary',baseline:'',target:'',unit:goalById(id)?.unit||''});
  if(!on)p.selected=p.selected.filter(x=>x.id!==id);
  if(p.selected.length&&!p.selected.some(x=>x.priority==='primary'))p.selected[0].priority='primary';
- renderActiveGoals();renderGoalRecommendations();renderGoalLearning();
+ renderActiveGoals();renderGoalRecommendations();renderGoalLearning();renderDashboardGoals();
 }
 function renderActiveGoals(){
  const p=goalProfile(),root=document.getElementById('activeGoals');
@@ -815,7 +835,7 @@ function saveGoalProfile(){
  const p=goalProfile();
  p.selected.forEach(x=>{const b=document.querySelector('[data-goal-base="'+x.id+'"]'),t=document.querySelector('[data-goal-target="'+x.id+'"]'),pr=document.querySelector('[data-goal-priority="'+x.id+'"]');if(b)x.baseline=b.value.trim();if(t)x.target=t.value.trim();if(pr)x.priority=pr.value;});
  if(p.selected.length&&!p.selected.some(x=>x.priority==='primary'))p.selected[0].priority='primary';
- p.updatedAt=new Date().toISOString();save();document.getElementById('goalSaveStatus').textContent='Ziele gespeichert.';renderGoalRecommendations();renderGoalLearning();renderGoalProgressForm();
+ p.updatedAt=new Date().toISOString();save();document.getElementById('goalSaveStatus').textContent='Ziele gespeichert.';renderGoalRecommendations();renderGoalLearning();renderGoalProgressForm();renderDashboardGoals();
 }
 function goalContext(){
  const c=data.checkin||{},level=(c.health==='ill'||c.health==='symptoms')?'recovery':(c.health==='tired'||c.energy<=4||c.workload==='high')?'minimum':'standard';
@@ -968,6 +988,19 @@ async function recognizeScaleReport(){
  try{
   const result=await Tesseract.recognize(file,'deu+eng',{logger:m=>{if(m.status)status.textContent=m.status==='recognizing text'?'Messwerte werden erkannt …':'Texterkennung: '+m.status;if(m.progress!==undefined)bar.style.width=Math.round(m.progress*100)+'%'}});
   const raw=(result.data.text||'').trim(),parsed=parseScaleReport(raw);
+  // HF Fitness portrait report: read the numeric cells separately when labels and values are in different columns.
+  try {
+   const bitmap=await createImageBitmap(file);
+   if(bitmap.height/bitmap.width>3.1 && bitmap.height/bitmap.width<3.8){
+    const cells=[['healthIndex',.39,.157,.24,.035],['weight',.36,.294,.13,.025],['bmi',.83,.294,.15,.025],['bodyFatRate',.35,.415,.14,.026],['fatFreeWeight',.82,.415,.16,.026],['fatMass',.35,.497,.14,.025],['visceralFat',.84,.497,.14,.025],['muscleRate',.35,.624,.14,.025],['muscleMass',.82,.624,.16,.025],['bmr',.31,.735,.18,.025],['bodyAge',.83,.735,.15,.025],['proteinRate',.35,.852,.14,.025],['boneMass',.82,.852,.16,.025],['waterRate',.35,.935,.14,.025]];
+    for(const [key,x,y,w,h] of cells){
+     const c=document.createElement('canvas');const sw=Math.round(w*bitmap.width),sh=Math.round(h*bitmap.height);c.width=sw;c.height=sh;const ctx=c.getContext('2d');ctx.drawImage(bitmap,Math.round(x*bitmap.width),Math.round(y*bitmap.height),sw,sh,0,0,sw,sh);const px=ctx.getImageData(0,0,sw,sh);for(let i=0;i<px.data.length;i+=4){const red=px.data[i],green=px.data[i+1],blue=px.data[i+2];const ink=blue>140&&red<180&&blue-red>25&&green>75;px.data[i]=px.data[i+1]=px.data[i+2]=ink?0:255;px.data[i+3]=255;}ctx.putImageData(px,0,0);const enlarged=document.createElement('canvas');enlarged.width=sw*4+40;enlarged.height=sh*4+40;const ec=enlarged.getContext('2d');ec.fillStyle='white';ec.fillRect(0,0,enlarged.width,enlarged.height);ec.drawImage(c,20,20,sw*4,sh*4);
+     const o=await Tesseract.recognize(enlarged,'eng',{tessedit_char_whitelist:'0123456789.,',tessedit_pageseg_mode:'7'});
+     const v=parseScaleNumber(o.data.text);if(v)parsed.values[key]=v;
+    }
+   }
+   bitmap.close();
+  } catch(e){ /* retain full-page OCR and manual review */ }
   document.getElementById('scaleOcrText').value=raw;renderScaleMetricFields(parsed.values);
   document.getElementById('scaleMeasureDate').value=parsed.date?.date||localISODate();
   document.getElementById('scaleMeasureTime').value=parsed.date?.time||'';
@@ -1001,6 +1034,9 @@ function clearScaleReport(){
  selectedScaleReport=null;scaleImageInput.value='';document.getElementById('scaleReportPreview').hidden=true;
  document.getElementById('scaleReview').hidden=true;document.getElementById('scaleOcrStatus').textContent='Import verworfen.';
 }
+window.recognizeScaleReport=recognizeScaleReport;
+window.saveScaleReport=saveScaleReport;
+window.clearScaleReport=clearScaleReport;
 renderScaleImportHistory();
 
 window.balanceGoogleSignOut=async function(){try{await auth.signOut();status('Du bist abgemeldet. Deine Daten bleiben auf diesem Gerät erhalten.');}catch(e){status('Abmeldung fehlgeschlagen: '+e.message);}};
@@ -1062,4 +1098,19 @@ window.balanceGoogleSignOut=async function(){try{await auth.signOut();status('Du
 })();
 </script>
 
+<script src="./weight-prognosis.js?v=22cec2f"></script>
+<script>
+(function(){
+const root=document.getElementById('checkin'); if(!root)return;
+const date=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
+const box=document.createElement('div');box.className='card';box.innerHTML='<div class="eyebrow">Zusätzlicher Check-in</div><h2>Abend-Check-in</h2><p>Unabhängig vom Morgen-Check-in speichern.</p><form><div class="grid"><div class="span6"><label>Datum</label><input name="date" type="date" required></div><div class="span6"><label>Energie (1–10)</label><input name="energy" type="number" min="1" max="10" required value="5"></div><div class="span6"><label>Hunger (1–10)</label><input name="hunger" type="number" min="1" max="10" value="5"></div><div class="span6"><label>Stress (1–10)</label><input name="stress" type="number" min="1" max="10" value="5"></div><div class="span12"><label>Notizen / Erholung</label><textarea name="notes"></textarea></div></div><button class="btn primary" type="submit">Abend speichern</button></form><div class="small" role="status"></div><div class="eveningHistory"></div>';
+root.insertBefore(box,root.firstChild);
+const form=box.querySelector('form'), f=form.elements, status=box.querySelector('[role=status]'), hist=box.querySelector('.eveningHistory');
+const records=()=>{const d=window.balanceData();return d.eveningCheckins||(d.eveningCheckins={})};
+function load(){const e=records()[f.date.value]||{};f.energy.value=e.energy??5;f.hunger.value=e.hunger??5;f.stress.value=e.stress??5;f.notes.value=e.notes||'';hist.textContent=Object.keys(records()).sort().reverse().map(k=>k+' · Energie '+records()[k].energy+'/10').join(' | ');}
+f.date.value=date();f.date.max=date();f.date.onchange=load;load();
+form.onsubmit=e=>{e.preventDefault();records()[f.date.value]={date:f.date.value,energy:+f.energy.value,hunger:+f.hunger.value,stress:+f.stress.value,notes:f.notes.value,updatedAt:new Date().toISOString()};window.save();load();status.textContent='Abend-Check-in gespeichert.'};
+const title=root.querySelector('h1');if(title)title.textContent='Morgen-Check-in';
+})();
+</script>
 </body></html>
