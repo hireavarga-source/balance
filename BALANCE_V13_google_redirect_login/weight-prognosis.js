@@ -6,6 +6,7 @@ const app=()=>typeof window.balanceData==='function'?window.balanceData():null;
 const n=v=>{const x=Number(String(v??'').replace(',','.'));return Number.isFinite(x)?x:NaN};
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const dateISO=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const fmt=d=>new Date(d+'T12:00:00').toLocaleDateString('de-DE',{month:'long',year:'numeric'});
 const ARTICLES=[
 {id:'weight-basics',title:'Gewicht verstehen: Trend statt Tageszahl',cat:'Körper & Gewicht',minutes:4,tags:['weight','body'],intro:'Das Körpergewicht schwankt täglich. Aussagekräftiger ist der Verlauf über mehrere Wochen.',body:'Wasserhaushalt, Salz, Verdauung, Zyklus, Schlaf und Training können das Gewicht kurzfristig verändern. Ein einzelner Messwert sagt deshalb wenig über eine tatsächliche Veränderung des Körpergewebes aus.\\n\\nWiegen ist dann hilfreich, wenn du vergleichbare Bedingungen nutzt und den Trend betrachtest – nicht, wenn du jeden Ausschlag als Erfolg oder Rückschritt bewertest.',steps:['Wenn du dich wiegst, nutze möglichst ähnliche Bedingungen.','Vergleiche Wochenmittel oder mehrere Messpunkte statt einzelner Tage.','Ergänze bei Bedarf Taillenumfang, Energie und Kraft – nicht nur Gewicht.'],why:'Hilft, kurzfristige Schwankungen richtig einzuordnen.'},
