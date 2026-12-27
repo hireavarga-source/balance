@@ -50,7 +50,7 @@ function observedRate(rows){
  return r>=0.08&&r<=0.8?r:null;
 }
 function prognosisHTML(d){
- const rows=weightRows(d),current=rows.length?n(rows[rows.length-1].weight):n(d.weight),target=n(d.goal);
+ const rows=weightRows(d),input=(id)=>n(document.getElementById(id)?.value),current=n(d.weight)>0?n(d.weight):(rows.length?n(rows[rows.length-1].weight):input('weight')),target=n(d.goal)>0?n(d.goal):input('goal');
  if(!Number.isFinite(current)||!Number.isFinite(target)||current<=target||target<=0)return '<p>Trage im Profil ein aktuelles Gewicht und ein Zielgewicht ein, damit BALANCE eine Vorschau berechnen kann.</p>';
  const remaining=current-target,rate=observedRate(rows),base=rate||0.4;
  const scenarios=[{name:'Ruhiges Tempo',r:Math.max(.15,Math.min(.3,base*.65||.25))},{name:'Mittleres Tempo',r:Math.max(.25,Math.min(.5,base||.4))},{name:'Zügigeres Tempo',r:Math.max(.3,Math.min(.5,base*1.25||.5))}];
@@ -110,6 +110,7 @@ const oldShow=window.showTab;
 if(typeof oldShow==='function')window.showTab=function(id){oldShow(id);if(id==='education')renderEducation();if(id==='dashboard'||id==='prognosis')renderForecast()};
 const oldRender=window.renderAll;
 if(typeof oldRender==='function')window.renderAll=function(){oldRender.apply(this,arguments);renderForecast()};
+document.addEventListener('click',e=>{if(e.target.closest('[data-tab="prognosis"]')){renderForecast();}});
 document.addEventListener('DOMContentLoaded',install);
 if(document.readyState!=='loading')install();
 window.balanceRenderEducation=renderEducation;
